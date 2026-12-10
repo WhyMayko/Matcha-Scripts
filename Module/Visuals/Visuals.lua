@@ -1,3 +1,4 @@
+local http = game:GetService("HttpService")
 local userinput = game:GetService("UserInputService")
 
 local vis = {}
@@ -90,18 +91,41 @@ function vis.pct_color(pct)
     return lerp_col(col_pct_mid, col_pct_high, (t - 0.5) * 2)
 end
 
-function vis.image(url)
-    if not url or url == "" then return nil end
-    local cached = image_cache[url]
+function vis.image(src)
+    if not src or src == "" then return nil end
+    local key = tostring(src)
+    local cached = image_cache[key]
     if cached ~= nil then
         return cached ~= false and cached or nil
     end
+
+    local url = key
+    if string.sub(key, 1, 4) ~= "http" then
+        local id = string.match(key, "%d+")
+        if not id then
+            image_cache[key] = false
+            return nil
+        end
+        local api = "https://thumbnails.roblox.com/v1/assets?assetIds=" .. id .. "&size=150x150&format=Png&isCircular=false"
+        local ok_j, jraw = pcall(game.HttpGet, game, api)
+        if not ok_j or type(jraw) ~= "string" then
+            image_cache[key] = false
+            return nil
+        end
+        local ok_d, data = pcall(http.JSONDecode, http, jraw)
+        url = ok_d and data and data.data and data.data[1] and data.data[1].imageUrl
+        if not url then
+            image_cache[key] = false
+            return nil
+        end
+    end
+
     local ok, raw = pcall(game.HttpGet, game, url)
     if ok and type(raw) == "string" and #raw > 0 then
-        image_cache[url] = raw
+        image_cache[key] = raw
         return raw
     end
-    image_cache[url] = false
+    image_cache[key] = false
     return nil
 end
 

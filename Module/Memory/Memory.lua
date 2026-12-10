@@ -10,23 +10,10 @@ end
 
 local function load_offsets()
     local data = fetch_json("https://offsets.imtheo.lol/offsets.json")
-    if data and data.Offsets then
-        local v = data["Roblox Version"]
-        local tdata = v and fetch_json("https://offsets.imtheo.lol/" .. v .. "/types.json")
-        return data.Offsets, (tdata and tdata.Types) or {}, v or "latest"
-    end
-
-    local vers = fetch_json("https://offsets.imtheo.lol/versions")
-    if vers and vers[1] and vers[1].version then
-        local v = vers[1].version
-        local vdata = fetch_json("https://offsets.imtheo.lol/" .. v .. "/offsets.json")
-        if vdata and vdata.Offsets then
-            local tdata = fetch_json("https://offsets.imtheo.lol/" .. v .. "/types.json")
-            return vdata.Offsets, (tdata and tdata.Types) or {}, v
-        end
-    end
-
-    assert(false, "failed to load offsets from any provider!")
+    assert(data and data.Offsets, "offsets unavailable for current Roblox version!")
+    local v = data["Roblox Version"]
+    local tdata = v and fetch_json("https://offsets.imtheo.lol/" .. v .. "/types.json")
+    return data.Offsets, (tdata and tdata.Types) or {}, v or "current"
 end
 
 local offs, types, ver = load_offsets()
