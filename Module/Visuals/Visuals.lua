@@ -733,16 +733,25 @@ local function hide_target(t)
     t.dirty = false
 end
 
+local url_heart = "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/2764.png"
+local url_pin   = "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f4cd.png"
+
 function vis.group(opts)
     local cap = opts.cap or 32
     local size = opts.font_size or 13
     local has_hp = opts.show_health ~= nil
+    local has_dist = opts.show_dist ~= nil
+    local use_hp_ic = has_hp and opts.icon_health ~= false
+    local use_dist_ic = has_dist and opts.icon_dist ~= false
+    local hp_ic = use_hp_ic and vis.image(type(opts.icon_health) == "string" and opts.icon_health or url_heart) or nil
+    local dist_ic = use_dist_ic and vis.image(type(opts.icon_dist) == "string" and opts.icon_dist or url_pin) or nil
+
     local pool = table.create(cap)
     for i = 1, cap do
         pool[i] = {
             top = vis.make_badge(size, false),
-            mid = has_hp and vis.make_badge(size, false) or nil,
-            bot = vis.make_badge(size, false),
+            mid = has_hp and vis.make_badge(size, use_hp_ic) or nil,
+            bot = vis.make_badge(size, use_dist_ic),
         }
     end
     local g = {
@@ -762,6 +771,8 @@ function vis.group(opts)
         max_dist = opts.max_dist,
         show_dist = opts.show_dist,
         show_health = opts.show_health,
+        hp_ic = hp_ic,
+        dist_ic = dist_ic,
     }
     groups[#groups + 1] = g
     return g
@@ -931,22 +942,25 @@ function vis.render(cam_pos)
                                 vis.hide_badge(s.top)
                             end
                             local hum = g.hums and g.hums[i]
-                            if s.mid and hum and hum.MaxHealth > 0 and g.show_health and g.show_health() then
+                            if s.mid and hum and hum.Parent and hum.Health > 0 and hum.MaxHealth > 0 and g.show_health and g.show_health() then
                                 local pct = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
                                 local hp_txt = math.floor(pct * 100) .. "%"
-                                local hw, hh = vis.measure_badge(hp_txt, g.size, false)
-                                vis.draw_badge(s.mid, sc.X - hw * 0.5, cur_y, hp_txt, vis.pct_color(pct), g.size)
+                                local hw, hh = vis.measure_badge(hp_txt, g.size, g.hp_ic ~= nil)
+                                vis.draw_badge(s.mid, sc.X - hw * 0.5, cur_y, hp_txt, vis.pct_color(pct), g.size, g.hp_ic)
                                 cur_y = cur_y + hh + 4
                             elseif s.mid then
                                 vis.hide_badge(s.mid)
                             end
                             local bt = g.bot_text[i]
+                            local is_dist = false
                             if not bt and g.show_dist and g.show_dist() then
                                 bt = math.floor(dist) .. "m"
+                                is_dist = true
                             end
                             if bt then
-                                local bw = vis.measure_badge(bt, g.size, false)
-                                vis.draw_badge(s.bot, sc.X - bw * 0.5, cur_y, bt, g.bot_col[i] or col_text, g.size)
+                                local ic = is_dist and g.dist_ic or nil
+                                local bw = vis.measure_badge(bt, g.size, ic ~= nil)
+                                vis.draw_badge(s.bot, sc.X - bw * 0.5, cur_y, bt, g.bot_col[i] or col_text, g.size, ic)
                             else
                                 vis.hide_badge(s.bot)
                             end
