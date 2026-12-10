@@ -114,6 +114,16 @@ function mem.cframe(addr, off)
     return CFrame.new(p.X, p.Y, p.Z, r[1], r[4], r[7], r[2], r[5], r[8], r[3], r[6], r[9])
 end
 
+function mem.udim2(addr, off)
+    local b = addr + off
+    return UDim2.new(
+        memory_read("float", b),
+        memory_read("int", b + 4),
+        memory_read("float", b + 8),
+        memory_read("int", b + 12)
+    )
+end
+
 function mem.w_float(addr, off, val)
     memory_write("float", addr + off, val)
 end
@@ -161,6 +171,21 @@ function mem.w_color_u8(addr, off, c)
     memory_write("byte", b + 2, math.floor(c.B * 255 + 0.5))
 end
 
+function mem.w_mat3(addr, off, m)
+    local b = addr + off
+    for i = 1, 9 do
+        memory_write("float", b + (i - 1) * 4, m[i])
+    end
+end
+
+function mem.w_udim2(addr, off, u)
+    local b = addr + off
+    memory_write("float", b, u.X.Scale)
+    memory_write("int", b + 4, u.X.Offset)
+    memory_write("float", b + 8, u.Y.Scale)
+    memory_write("int", b + 12, u.Y.Offset)
+end
+
 local readers = {
     ["unsigned __int64"] = mem.ptr,
     ["float"] = mem.float,
@@ -178,6 +203,7 @@ local readers = {
     ["ColorUint_8"] = mem.color_u8,
     ["Matrix3x3"] = mem.mat3,
     ["CFrame"] = mem.cframe,
+    ["UDim2"] = mem.udim2,
 }
 
 local writers = {
@@ -193,6 +219,8 @@ local writers = {
     ["Vector3"] = mem.w_vec3,
     ["Color3"] = mem.w_color3,
     ["ColorUint_8"] = mem.w_color_u8,
+    ["Matrix3x3"] = mem.w_mat3,
+    ["UDim2"] = mem.w_udim2,
 }
 
 local function resolve(inst, cat, field)
