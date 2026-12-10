@@ -1,0 +1,309 @@
+local http = game:GetService("HttpService")
+
+local function fetch_json(url)
+    local ok, raw = pcall(game.HttpGet, game, url)
+    if not ok or type(raw) ~= "string" then return nil end
+    local dok, data = pcall(http.JSONDecode, http, raw)
+    if not dok or type(data) ~= "table" then return nil end
+    return data
+end
+
+local function load_offsets()
+    local data = fetch_json("https://offsets.imtheo.lol/offsets.json")
+    if data and data.Offsets then
+        local v = data["Roblox Version"]
+        local tdata = v and fetch_json("https://offsets.imtheo.lol/" .. v .. "/types.json")
+        return data.Offsets, (tdata and tdata.Types) or {}, v or "latest"
+    end
+
+    local vers = fetch_json("https://offsets.imtheo.lol/versions")
+    if vers and vers[1] and vers[1].version then
+        local v = vers[1].version
+        local vdata = fetch_json("https://offsets.imtheo.lol/" .. v .. "/offsets.json")
+        if vdata and vdata.Offsets then
+            local tdata = fetch_json("https://offsets.imtheo.lol/" .. v .. "/types.json")
+            return vdata.Offsets, (tdata and tdata.Types) or {}, v
+        end
+    end
+
+    assert(false, "failed to load offsets from any provider!")
+end
+
+local offs, types, ver = load_offsets()
+local mem = { offsets = offs, types = types, version = ver }
+
+function mem.base()
+    return getbase and getbase() or 0
+end
+
+function mem.ptr(addr, off)
+    return memory_read("uintptr_t", addr + off)
+end
+
+function mem.float(addr, off)
+    return memory_read("float", addr + off)
+end
+
+function mem.double(addr, off)
+    return memory_read("double", addr + off)
+end
+
+function mem.int(addr, off)
+    return memory_read("int", addr + off)
+end
+
+function mem.byte(addr, off)
+    return memory_read("byte", addr + off)
+end
+
+function mem.bool(addr, off)
+    return memory_read("byte", addr + off) == 1
+end
+
+function mem.str(addr, off)
+    local p = memory_read("uintptr_t", addr + off)
+    if not p or p == 0 then return nil end
+    return memory_read("string", p)
+end
+
+function mem.vec2(addr, off)
+    local b = addr + off
+    return Vector2.new(memory_read("float", b), memory_read("float", b + 4))
+end
+
+function mem.vec3(addr, off)
+    local b = addr + off
+    return Vector3.new(
+        memory_read("float", b),
+        memory_read("float", b + 4),
+        memory_read("float", b + 8)
+    )
+end
+
+function mem.color3(addr, off)
+    local b = addr + off
+    return Color3.new(
+        memory_read("float", b),
+        memory_read("float", b + 4),
+        memory_read("float", b + 8)
+    )
+end
+
+function mem.color_u8(addr, off)
+    local b = addr + off
+    return Color3.fromRGB(
+        memory_read("byte", b),
+        memory_read("byte", b + 1),
+        memory_read("byte", b + 2)
+    )
+end
+
+function mem.mat3(addr, off)
+    local b = addr + off
+    return {
+        memory_read("float", b + 0),  memory_read("float", b + 4),  memory_read("float", b + 8),
+        memory_read("float", b + 12), memory_read("float", b + 16), memory_read("float", b + 20),
+        memory_read("float", b + 24), memory_read("float", b + 28), memory_read("float", b + 32),
+    }
+end
+
+function mem.cframe(addr, off)
+    local b = addr + off
+    local r = mem.mat3(b, 0)
+    local p = mem.vec3(b, 36)
+    return CFrame.new(p.X, p.Y, p.Z, r[1], r[4], r[7], r[2], r[5], r[8], r[3], r[6], r[9])
+end
+
+function mem.w_float(addr, off, val)
+    memory_write("float", addr + off, val)
+end
+
+function mem.w_double(addr, off, val)
+    memory_write("double", addr + off, val)
+end
+
+function mem.w_int(addr, off, val)
+    memory_write("int", addr + off, val)
+end
+
+function mem.w_byte(addr, off, val)
+    memory_write("byte", addr + off, val)
+end
+
+function mem.w_bool(addr, off, val)
+    memory_write("byte", addr + off, val and 1 or 0)
+end
+
+function mem.w_vec2(addr, off, v)
+    local b = addr + off
+    memory_write("float", b, v.X)
+    memory_write("float", b + 4, v.Y)
+end
+
+function mem.w_vec3(addr, off, v)
+    local b = addr + off
+    memory_write("float", b, v.X)
+    memory_write("float", b + 4, v.Y)
+    memory_write("float", b + 8, v.Z)
+end
+
+function mem.w_color3(addr, off, c)
+    local b = addr + off
+    memory_write("float", b, c.R)
+    memory_write("float", b + 4, c.G)
+    memory_write("float", b + 8, c.B)
+end
+
+function mem.w_color_u8(addr, off, c)
+    local b = addr + off
+    memory_write("byte", b, math.floor(c.R * 255 + 0.5))
+    memory_write("byte", b + 1, math.floor(c.G * 255 + 0.5))
+    memory_write("byte", b + 2, math.floor(c.B * 255 + 0.5))
+end
+
+local readers = {
+    ["unsigned __int64"] = mem.ptr,
+    ["float"] = mem.float,
+    ["double"] = mem.double,
+    ["int"] = mem.int,
+    ["short"] = mem.int,
+    ["unsigned short"] = mem.int,
+    ["BYTE"] = mem.byte,
+    ["unsigned char"] = mem.byte,
+    ["bool"] = mem.bool,
+    ["string"] = mem.str,
+    ["Vector2"] = mem.vec2,
+    ["Vector3"] = mem.vec3,
+    ["Color3"] = mem.color3,
+    ["ColorUint_8"] = mem.color_u8,
+    ["Matrix3x3"] = mem.mat3,
+    ["CFrame"] = mem.cframe,
+}
+
+local writers = {
+    ["float"] = mem.w_float,
+    ["double"] = mem.w_double,
+    ["int"] = mem.w_int,
+    ["short"] = mem.w_int,
+    ["unsigned short"] = mem.w_int,
+    ["BYTE"] = mem.w_byte,
+    ["unsigned char"] = mem.w_byte,
+    ["bool"] = mem.w_bool,
+    ["Vector2"] = mem.w_vec2,
+    ["Vector3"] = mem.w_vec3,
+    ["Color3"] = mem.w_color3,
+    ["ColorUint_8"] = mem.w_color_u8,
+}
+
+local function resolve(inst, cat, field)
+    local c = offs[cat]
+    assert(c, "missing offset category: " .. tostring(cat) .. "!")
+    local off = c[field]
+    assert(off, "missing offset field: " .. tostring(cat) .. "." .. tostring(field) .. "!")
+    local tc = types[cat]
+    local tname = tc and tc[field]
+    assert(tname, "missing type for: " .. tostring(cat) .. "." .. tostring(field) .. "!")
+    local addr = type(inst) == "number" and inst or inst.Address
+    assert(addr and addr ~= 0, "invalid instance address!")
+    return addr, off, tname
+end
+
+function mem.read(inst, cat, field)
+    local addr, off, tname = resolve(inst, cat, field)
+    local fn = readers[tname]
+    assert(fn, "unsupported memory read type: " .. tostring(tname) .. "!")
+    return fn(addr, off)
+end
+
+function mem.write(inst, cat, field, val)
+    local addr, off, tname = resolve(inst, cat, field)
+    local fn = writers[tname]
+    assert(fn, "unsupported memory write type: " .. tostring(tname) .. "!")
+    fn(addr, off, val)
+end
+
+function mem.gui_visible(gui)
+    return memory_read("byte", gui.Address + offs.GuiObject.Visible) == 1
+end
+
+function mem.gui_enabled(sg)
+    return memory_read("byte", sg.Address + offs.GuiObject.ScreenGui_Enabled) == 1
+end
+
+function mem.gui_rotation(gui)
+    return memory_read("float", gui.Address + offs.GuiObject.Rotation)
+end
+
+function mem.gui_text(gui)
+    return mem.str(gui.Address, offs.GuiObject.Text)
+end
+
+function mem.gui_color(gui)
+    return mem.color3(gui.Address, offs.GuiObject.BackgroundColor3)
+end
+
+function mem.part_color(part, col)
+    if col then
+        mem.w_color3(part.Address, offs.BasePart.Color3, col)
+        return
+    end
+    return mem.color3(part.Address, offs.BasePart.Color3)
+end
+
+function mem.part_trans(part, val)
+    if val then
+        memory_write("float", part.Address + offs.BasePart.Transparency, val)
+        return
+    end
+    return memory_read("float", part.Address + offs.BasePart.Transparency)
+end
+
+function mem.lookat(part, target_pos)
+    local prim = memory_read("uintptr_t", part.Address + offs.BasePart.Primitive)
+    if not prim or prim == 0 then return end
+
+    local pos = mem.vec3(prim, offs.Primitive.Position)
+    local fwd = (target_pos - pos).Unit
+    if fwd.Magnitude == 0 then return end
+
+    local right = fwd:Cross(Vector3.new(0, 1, 0))
+    right = (right.Magnitude == 0 and Vector3.new(1, 0, 0) or right.Unit)
+    local up = right:Cross(fwd).Unit
+
+    local rot = prim + offs.Primitive.Rotation
+    memory_write("float", rot + 0, right.X)
+    memory_write("float", rot + 4, right.Y)
+    memory_write("float", rot + 8, right.Z)
+    memory_write("float", rot + 12, up.X)
+    memory_write("float", rot + 16, up.Y)
+    memory_write("float", rot + 20, up.Z)
+    memory_write("float", rot + 24, -fwd.X)
+    memory_write("float", rot + 28, -fwd.Y)
+    memory_write("float", rot + 32, -fwd.Z)
+end
+
+function mem.animations(animator, whitelist)
+    local head = memory_read("uintptr_t", animator.Address + offs.Animator.ActiveAnimations)
+    local res = {}
+    if not head or head == 0 then return res end
+
+    local cur = memory_read("uintptr_t", head)
+    local guard = 0
+    while cur and cur ~= 0 and cur ~= head and guard < 64 do
+        guard = guard + 1
+        local track = memory_read("uintptr_t", cur + 16)
+        if track and track ~= 0 then
+            local anim_ptr = memory_read("uintptr_t", track + offs.AnimationTrack.Animation)
+            if anim_ptr and anim_ptr ~= 0 then
+                local id = mem.str(anim_ptr, offs.Misc.AnimationId)
+                if id and (not whitelist or whitelist[id]) then
+                    res[id] = memory_read("float", track + offs.AnimationTrack.TimePosition)
+                end
+            end
+        end
+        cur = memory_read("uintptr_t", cur)
+    end
+    return res
+end
+
+return mem
