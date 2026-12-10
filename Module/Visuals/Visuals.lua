@@ -2,6 +2,7 @@ local userinput = game:GetService("UserInputService")
 
 local vis = {}
 local groups = {}
+local targets = {}
 local image_cache = {}
 
 -- Exact BreezeUI Drawing.Fonts.System character widths (eliminates TextBounds / Center=true)
@@ -574,7 +575,67 @@ local function hide_group(g)
     g.dirty = false
 end
 
+function vis.target(opts)
+    local t = {
+        model = opts.model,
+        active = opts.active,
+        box = opts.box3d ~= false and vis.make_box3d(opts.box_color) or nil,
+        box_color = opts.box_color,
+        pack = opts.pack and vis.make_pack(opts.pack) or nil,
+        tags = opts.tags,
+        sec = opts.section and vis.make_section(opts.section.max_rows or 4, opts.section.font_size) or nil,
+        sec_anchor = opts.section and (opts.section.anchor or "right") or "right",
+        sec_gap = opts.section and (opts.section.gap or 8) or 8,
+        items = opts.items,
+        dirty = false,
+    }
+    targets[#targets + 1] = t
+    return t
+end
+
+local function hide_target(t)
+    if t.box then vis.hide_box3d(t.box) end
+    if t.pack then vis.hide_pack(t.pack) end
+    if t.sec then vis.hide_section(t.sec) end
+    t.dirty = false
+end
+
 function vis.render(cam_pos)
+    for ti = 1, #targets do
+        local t = targets[ti]
+        local on = not t.active or t.active()
+        local m = on and (type(t.model) == "function" and t.model() or t.model) or nil
+        if not on or not m or not m.Parent then
+            if t.dirty then hide_target(t) end
+        else
+            local cf, sz = vis.bounds(m)
+            if not cf then
+                if t.dirty then hide_target(t) end
+            else
+                local min_x, min_y, max_x, max_y
+                if t.box then
+                    min_x, min_y, max_x, max_y = vis.draw_box3d(t.box, cf, sz, t.box_color)
+                else
+                    local sc, vis_on = WorldToScreen(cf.Position)
+                    if vis_on then min_x, min_y, max_x, max_y = sc.X, sc.Y, sc.X, sc.Y end
+                end
+                if not min_x then
+                    if t.dirty then hide_target(t) end
+                else
+                    t.dirty = true
+                    if t.pack and t.tags then
+                        vis.draw_pack(t.pack, min_x, min_y, max_x, max_y, t.tags(m))
+                    end
+                    if t.sec and t.items then
+                        local sx = t.sec_anchor == "left" and (min_x - t.sec_gap) or (max_x + t.sec_gap)
+                        local sy = t.sec_anchor == "bottom" and (max_y + t.sec_gap) or min_y
+                        vis.draw_section(t.sec, sx, sy, t.items(m))
+                    end
+                end
+            end
+        end
+    end
+
     for gi = 1, #groups do
         local g = groups[gi]
         if not g.active() then
@@ -625,6 +686,12 @@ function vis.render(cam_pos)
 end
 
 function vis.unload()
+    for ti = 1, #targets do
+        local t = targets[ti]
+        if t.box then vis.remove_box3d(t.box) end
+        if t.pack then vis.remove_pack(t.pack) end
+        if t.sec then vis.remove_section(t.sec) end
+    end
     for gi = 1, #groups do
         local pool = groups[gi].pool
         for i = 1, #pool do
