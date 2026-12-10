@@ -207,34 +207,33 @@ end
 
 function vis.draw_box3d(box, cf, size, col)
     local hx, hy, hz = size.X * 0.5, size.Y * 0.5, size.Z * 0.5
+    local pos = cf.Position
+    local right = cf.RightVector
+    local up = cf.UpVector
+    local look = cf.LookVector
     local pts = box.pts
+    local lines = box.lines
     local min_x, min_y = 99999, 99999
     local max_x, max_y = -99999, -99999
-    local any_on = false
     local idx = 0
 
     for sx = -1, 1, 2 do
         for sy = -1, 1, 2 do
             for sz = -1, 1, 2 do
                 idx = idx + 1
-                local wp = cf * Vector3.new(sx * hx, sy * hy, sz * hz)
+                local wp = pos + right * (sx * hx) + up * (sy * hy) + look * (sz * hz)
                 local sc, on = WorldToScreen(wp)
-                pts[idx] = sc
-                if on then
-                    any_on = true
-                    if sc.X < min_x then min_x = sc.X end
-                    if sc.Y < min_y then min_y = sc.Y end
-                    if sc.X > max_x then max_x = sc.X end
-                    if sc.Y > max_y then max_y = sc.Y end
+                if not on or (sc.X == 0 and sc.Y == 0) then
+                    for i = 1, 12 do lines[i].Visible = false end
+                    return nil
                 end
+                pts[idx] = sc
+                if sc.X < min_x then min_x = sc.X end
+                if sc.Y < min_y then min_y = sc.Y end
+                if sc.X > max_x then max_x = sc.X end
+                if sc.Y > max_y then max_y = sc.Y end
             end
         end
-    end
-
-    local lines = box.lines
-    if not any_on then
-        for i = 1, 12 do lines[i].Visible = false end
-        return nil
     end
 
     for i = 1, 12 do
