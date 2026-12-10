@@ -306,4 +306,5 @@ function mem.animations(animator, whitelist)
     return res
 end
 
+_G.Memory = mem
 return mem

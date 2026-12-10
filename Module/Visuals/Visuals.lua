@@ -635,4 +635,5 @@ function vis.unload()
     fov_circle:Remove()
 end
 
+_G.Visuals = vis
 return vis
