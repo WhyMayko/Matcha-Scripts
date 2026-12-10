@@ -3,6 +3,7 @@ local userinput = game:GetService("UserInputService")
 local vis = {}
 local groups = {}
 local targets = {}
+local circles = {}
 local image_cache = {}
 
 -- Exact BreezeUI Drawing.Fonts.System character widths (eliminates TextBounds / Center=true)
@@ -601,16 +602,93 @@ function vis.fov(enabled, radius, color)
     fov_circle.Visible = true
 end
 
+function vis.make_box2d(col, corner)
+    local b = Drawing.new("Square")
+    b.Filled = false
+    b.Thickness = 1.2
+    b.Color = to_col(col) or col_glass_bd
+    b.Corner = corner or 4
+    b.ZIndex = 1
+    b.Visible = false
+    return b
+end
+
+function vis.draw_box2d(box2d, min_x, min_y, max_x, max_y, col)
+    local w, h = math.max(4, math.floor(max_x - min_x)), math.max(4, math.floor(max_y - min_y))
+    box2d.Position = Vector2.new(math.floor(min_x), math.floor(min_y))
+    box2d.Size = Vector2.new(w, h)
+    if col then box2d.Color = to_col(col) end
+    box2d.Visible = true
+end
+
+function vis.make_tracer(col)
+    local l = Drawing.new("Line")
+    l.Thickness = 1.2
+    l.Color = to_col(col) or col_glass_bd
+    l.ZIndex = 1
+    l.Visible = false
+    return l
+end
+
+-- World-space character circle (pre-computed unit ring, zero per-frame allocs)
+local ring_n = 24
+local ring_cos = table.create(ring_n)
+local ring_sin = table.create(ring_n)
+for i = 1, ring_n do
+    local a = (i - 1) * (math.pi * 2 / ring_n)
+    ring_cos[i] = math.cos(a)
+    ring_sin[i] = math.sin(a)
+end
+
+function vis.circle(opts)
+    local col = to_col(opts.color) or col_glass_bd
+    local lines = table.create(ring_n)
+    for i = 1, ring_n do
+        local l = Drawing.new("Line")
+        l.Thickness = opts.thickness or 1.5
+        l.Color = col
+        l.ZIndex = 1
+        l.Visible = false
+        lines[i] = l
+    end
+    local c = {
+        lines = lines,
+        pts = table.create(ring_n),
+        model = opts.model,
+        active = opts.active,
+        radius = opts.radius or 10,
+        color = opts.color,
+        y_off = opts.y_offset or -2.5,
+        dirty = false,
+        root = nil,
+    }
+    circles[#circles + 1] = c
+    return c
+end
+
 function vis.target(opts)
     local sec_cfg = opts.section
+    local box_mode = opts.box or (opts.box3d == false and false or "3d")
+    local scale_mode = opts.scale or (opts.lock and "static" or "auto")
     local t = {
         model = opts.model,
         active = opts.active,
-        box = opts.box3d ~= false and vis.make_box3d(opts.box_color) or nil,
+        box_mode = box_mode,
+        scale_mode = scale_mode,
+        static_size = opts.static_size or Vector2.new(64, 108),
+        world_scale = opts.world_scale == true,
+        ref_dist = opts.ref_dist or 18,
+        box3d = (box_mode == "3d" or box_mode == "bounding") and vis.make_box3d(opts.box_color) or nil,
+        box2d = (box_mode == "2d" or box_mode == "bounding") and vis.make_box2d(opts.box_color, opts.box_corner) or nil,
         box_color = to_col(opts.box_color),
+        tracer = opts.tracer and vis.make_tracer(opts.tracer_color or opts.box_color) or nil,
+        tracer_origin = opts.tracer_origin or "bottom",
+        tracer_color = to_col(opts.tracer_color or opts.box_color),
         pack = opts.pack and vis.make_pack(opts.pack) or nil,
+        base_pack_size = opts.pack and (opts.pack.font_size or 13) or 13,
         tags = opts.tags,
         sec = sec_cfg and vis.make_section(sec_cfg.max_rows or 4, sec_cfg.font_size, sec_cfg.align) or nil,
+        base_sec_size = sec_cfg and (sec_cfg.font_size or 12) or 12,
         sec_anchor = sec_cfg and (sec_cfg.anchor or "right") or "right",
         sec_gap = sec_cfg and (sec_cfg.gap or 8) or 8,
         items = opts.items,
@@ -623,7 +701,9 @@ function vis.target(opts)
 end
 
 local function hide_target(t)
-    if t.box then vis.hide_box3d(t.box) end
+    if t.box3d then vis.hide_box3d(t.box3d) end
+    if t.box2d then t.box2d.Visible = false end
+    if t.tracer then t.tracer.Visible = false end
     if t.pack then vis.hide_pack(t.pack) end
     if t.sec then vis.hide_section(t.sec) end
     t.dirty = false
@@ -685,6 +765,42 @@ local function hide_group(g)
 end
 
 function vis.render(cam_pos)
+    for ci = 1, #circles do
+        local c = circles[ci]
+        local on = not c.active or c.active()
+        local m = on and (type(c.model) == "function" and c.model() or c.model) or nil
+        local _, _, root = m and m.Parent and vis.bounds(m, c.root, nil) or nil
+        c.root = root
+        if not on or not root then
+            if c.dirty then
+                for i = 1, ring_n do c.lines[i].Visible = false end
+                c.dirty = false
+            end
+        else
+            c.dirty = true
+            local rp = root.Position
+            local r = type(c.radius) == "function" and c.radius() or c.radius
+            local col = to_col(type(c.color) == "function" and c.color() or c.color)
+            local pts = c.pts
+            for i = 1, ring_n do
+                local sc, vis_on = WorldToScreen(Vector3.new(rp.X + ring_cos[i] * r, rp.Y + c.y_off, rp.Z + ring_sin[i] * r))
+                pts[i] = vis_on and sc or nil
+            end
+            for i = 1, ring_n do
+                local p1, p2 = pts[i], pts[(i % ring_n) + 1]
+                local l = c.lines[i]
+                if p1 and p2 then
+                    l.From = Vector2.new(p1.X, p1.Y)
+                    l.To = Vector2.new(p2.X, p2.Y)
+                    if col then l.Color = col end
+                    l.Visible = true
+                else
+                    l.Visible = false
+                end
+            end
+        end
+    end
+
     for ti = 1, #targets do
         local t = targets[ti]
         local on = not t.active or t.active()
@@ -698,16 +814,49 @@ function vis.render(cam_pos)
                 if t.dirty then hide_target(t) end
             else
                 local min_x, min_y, max_x, max_y
-                if t.box then
-                    min_x, min_y, max_x, max_y = vis.draw_box3d(t.box, cf, sz, t.box_color)
+                if t.scale_mode == "static" then
+                    local sc, vis_on = WorldToScreen(cf.Position)
+                    if vis_on and (sc.X ~= 0 or sc.Y ~= 0) then
+                        local hw, hh = t.static_size.X * 0.5, t.static_size.Y * 0.5
+                        min_x, min_y, max_x, max_y = sc.X - hw, sc.Y - hh, sc.X + hw, sc.Y + hh
+                    end
+                    if t.box3d then vis.hide_box3d(t.box3d) end
+                elseif t.box3d then
+                    min_x, min_y, max_x, max_y = vis.draw_box3d(t.box3d, cf, sz, t.box_mode == "3d" and t.box_color or nil)
+                    if t.box_mode == "bounding" then vis.hide_box3d(t.box3d) end
                 else
                     local sc, vis_on = WorldToScreen(cf.Position)
                     if vis_on then min_x, min_y, max_x, max_y = sc.X, sc.Y, sc.X, sc.Y end
                 end
+
                 if not min_x then
                     if t.dirty then hide_target(t) end
                 else
                     t.dirty = true
+                    if t.box2d then
+                        vis.draw_box2d(t.box2d, min_x, min_y, max_x, max_y, t.box_color)
+                    end
+                    if t.tracer then
+                        local vp = workspace.CurrentCamera.ViewportSize
+                        local ox, oy
+                        if t.tracer_origin == "center" then
+                            ox, oy = vp.X * 0.5, vp.Y * 0.5
+                        elseif t.tracer_origin == "mouse" then
+                            local ml = userinput:GetMouseLocation()
+                            ox, oy = ml.X, ml.Y
+                        else
+                            ox, oy = vp.X * 0.5, vp.Y
+                        end
+                        t.tracer.From = Vector2.new(ox, oy)
+                        t.tracer.To = Vector2.new((min_x + max_x) * 0.5, max_y)
+                        t.tracer.Visible = true
+                    end
+                    if t.world_scale then
+                        local dist = math.max((cf.Position - cam_pos).Magnitude, 4)
+                        local k = math.clamp(t.ref_dist / dist, 0.55, 1.35)
+                        if t.pack then t.pack.size = math.floor(t.base_pack_size * k + 0.5) end
+                        if t.sec then t.sec.size = math.floor(t.base_sec_size * k + 0.5) end
+                    end
                     if t.pack and t.tags then
                         vis.draw_pack(t.pack, min_x, min_y, max_x, max_y, t.tags(m))
                     end
@@ -771,9 +920,15 @@ function vis.render(cam_pos)
 end
 
 function vis.unload()
+    for ci = 1, #circles do
+        local lines = circles[ci].lines
+        for i = 1, ring_n do lines[i]:Remove() end
+    end
     for ti = 1, #targets do
         local t = targets[ti]
-        if t.box then vis.remove_box3d(t.box) end
+        if t.box3d then vis.remove_box3d(t.box3d) end
+        if t.box2d then t.box2d:Remove() end
+        if t.tracer then t.tracer:Remove() end
         if t.pack then vis.remove_pack(t.pack) end
         if t.sec then vis.remove_section(t.sec) end
     end
