@@ -757,6 +757,7 @@ function vis.group(opts)
         bot_col = table.create(cap),
         active = opts.active,
         max_dist = opts.max_dist,
+        show_dist = opts.show_dist,
     }
     groups[#groups + 1] = g
     return g
@@ -916,8 +917,9 @@ function vis.render(cam_pos)
                             local s = pool[idx]
                             local tt = g.top_text[i]
                             if tt then
-                                local tw = vis.measure_badge(tt, g.size, false)
-                                vis.draw_badge(s.top, sc.X - tw * 0.5, sc.Y - 24, tt, g.top_col[i], g.size)
+                                local label = (g.show_dist and g.show_dist()) and (tt .. " [" .. math.floor(dist) .. "m]") or tt
+                                local tw = vis.measure_badge(label, g.size, false)
+                                vis.draw_badge(s.top, sc.X - tw * 0.5, sc.Y - 24, label, g.top_col[i], g.size)
                             else
                                 vis.hide_badge(s.top)
                             end
