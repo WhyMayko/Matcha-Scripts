@@ -917,16 +917,18 @@ function vis.render(cam_pos)
                             local s = pool[idx]
                             local tt = g.top_text[i]
                             if tt then
-                                local label = (g.show_dist and g.show_dist()) and (tt .. " [" .. math.floor(dist) .. "m]") or tt
-                                local tw = vis.measure_badge(label, g.size, false)
-                                vis.draw_badge(s.top, sc.X - tw * 0.5, sc.Y - 24, label, g.top_col[i], g.size)
+                                local tw = vis.measure_badge(tt, g.size, false)
+                                vis.draw_badge(s.top, sc.X - tw * 0.5, sc.Y - 24, tt, g.top_col[i], g.size)
                             else
                                 vis.hide_badge(s.top)
                             end
                             local bt = g.bot_text[i]
+                            if not bt and g.show_dist and g.show_dist() then
+                                bt = math.floor(dist) .. "m"
+                            end
                             if bt then
                                 local bw = vis.measure_badge(bt, g.size, false)
-                                vis.draw_badge(s.bot, sc.X - bw * 0.5, sc.Y + 4, bt, g.bot_col[i], g.size)
+                                vis.draw_badge(s.bot, sc.X - bw * 0.5, sc.Y + 4, bt, g.bot_col[i] or col_text, g.size)
                             else
                                 vis.hide_badge(s.bot)
                             end
