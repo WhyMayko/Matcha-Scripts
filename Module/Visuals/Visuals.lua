@@ -120,7 +120,7 @@ function vis.make_badge(font_size, with_icon)
     tx.ZIndex = 3
     tx.Visible = false
 
-    return { bg = bg, bd = bd, ic = ic, tx = tx, last_data = nil }
+    return { bg = bg, bd = bd, ic = ic, tx = tx, last_data = nil, lx = nil, ly = nil, lw = nil, lh = nil, lt = nil }
 end
 
 function vis.measure_badge(text, size, has_icon)
@@ -138,12 +138,21 @@ function vis.draw_badge(b, bx, by, text, col, size, icon_bytes)
     local bw, bh = tw + pad_x * 2 + ic_w, th + pad_y * 2
     local x, y = math.floor(bx), math.floor(by)
 
-    b.bg.Position = Vector2.new(x, y)
-    b.bg.Size = Vector2.new(bw, bh)
-    b.bg.Visible = true
+    if b.lx ~= x or b.ly ~= y or b.lw ~= bw or b.lh ~= bh then
+        local pos = Vector2.new(x, y)
+        local sz = Vector2.new(bw, bh)
+        b.bg.Position = pos
+        b.bg.Size = sz
+        b.bd.Position = pos
+        b.bd.Size = sz
+        b.tx.Position = Vector2.new(x + pad_x + ic_w, y + pad_y)
+        if b.ic and has_ic then
+            b.ic.Position = Vector2.new(x + pad_x, y + pad_y)
+        end
+        b.lx, b.ly, b.lw, b.lh = x, y, bw, bh
+    end
 
-    b.bd.Position = Vector2.new(x, y)
-    b.bd.Size = Vector2.new(bw, bh)
+    b.bg.Visible = true
     b.bd.Visible = true
 
     if b.ic then
@@ -152,15 +161,16 @@ function vis.draw_badge(b, bx, by, text, col, size, icon_bytes)
                 b.ic.Data = icon_bytes
                 b.last_data = icon_bytes
             end
-            b.ic.Position = Vector2.new(x + pad_x, y + pad_y)
             b.ic.Visible = true
         else
             b.ic.Visible = false
         end
     end
 
-    b.tx.Position = Vector2.new(x + pad_x + ic_w, y + pad_y)
-    b.tx.Text = text
+    if b.lt ~= text then
+        b.tx.Text = text
+        b.lt = text
+    end
     b.tx.Color = col or col_text
     b.tx.Visible = true
     return bw, bh
@@ -180,16 +190,16 @@ function vis.remove_badge(b)
     if b.ic then b.ic:Remove() end
 end
 
-function vis.bounds(model)
-    local hrp = model:FindFirstChild("HumanoidRootPart")
+function vis.bounds(model, cached_root)
+    local hrp = (cached_root and cached_root.Parent == model) and cached_root or model:FindFirstChild("HumanoidRootPart")
     if hrp then
-        return hrp.CFrame, Vector3.new(3.2, 5.2, 1.8)
+        return hrp.CFrame, Vector3.new(3.2, 5.2, 1.8), hrp
     end
-    local p = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    local p = (cached_root and cached_root.Parent == model) and cached_root or (model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart"))
     if p then
-        return p.CFrame, p.Size
+        return p.CFrame, p.Size, p
     end
-    return nil, nil
+    return nil, nil, nil
 end
 
 function vis.make_box3d(col)
@@ -587,6 +597,7 @@ function vis.target(opts)
         sec_gap = opts.section and (opts.section.gap or 8) or 8,
         items = opts.items,
         dirty = false,
+        root = nil,
     }
     targets[#targets + 1] = t
     return t
@@ -607,7 +618,8 @@ function vis.render(cam_pos)
         if not on or not m or not m.Parent then
             if t.dirty then hide_target(t) end
         else
-            local cf, sz = vis.bounds(m)
+            local cf, sz, root = vis.bounds(m, t.root)
+            t.root = root
             if not cf then
                 if t.dirty then hide_target(t) end
             else
