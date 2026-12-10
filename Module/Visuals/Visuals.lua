@@ -736,10 +736,12 @@ end
 function vis.group(opts)
     local cap = opts.cap or 32
     local size = opts.font_size or 13
+    local has_hp = opts.show_health ~= nil
     local pool = table.create(cap)
     for i = 1, cap do
         pool[i] = {
             top = vis.make_badge(size, false),
+            mid = has_hp and vis.make_badge(size, false) or nil,
             bot = vis.make_badge(size, false),
         }
     end
@@ -751,6 +753,7 @@ function vis.group(opts)
         dirty = false,
         count = 0,
         parts = table.create(cap),
+        hums = has_hp and table.create(cap) or nil,
         top_text = table.create(cap),
         top_col = table.create(cap),
         bot_text = table.create(cap),
@@ -758,6 +761,7 @@ function vis.group(opts)
         active = opts.active,
         max_dist = opts.max_dist,
         show_dist = opts.show_dist,
+        show_health = opts.show_health,
     }
     groups[#groups + 1] = g
     return g
@@ -767,11 +771,12 @@ function vis.clear(g)
     g.count = 0
 end
 
-function vis.push(g, part, top_text, top_col, bot_text, bot_col)
+function vis.push(g, part, top_text, top_col, bot_text, bot_col, hum)
     local n = g.count + 1
     if n > g.cap then return end
     g.count = n
     g.parts[n] = part
+    if g.hums then g.hums[n] = hum end
     g.top_text[n] = top_text
     g.top_col[n] = to_col(top_col)
     g.bot_text[n] = bot_text
@@ -783,6 +788,7 @@ local function hide_group(g)
     for i = 1, g.used do
         local s = pool[i]
         vis.hide_badge(s.top)
+        if s.mid then vis.hide_badge(s.mid) end
         vis.hide_badge(s.bot)
     end
     g.used = 0
@@ -916,11 +922,23 @@ function vis.render(cam_pos)
                             idx = idx + 1
                             local s = pool[idx]
                             local tt = g.top_text[i]
+                            local cur_y = sc.Y - 24
                             if tt then
-                                local tw = vis.measure_badge(tt, g.size, false)
-                                vis.draw_badge(s.top, sc.X - tw * 0.5, sc.Y - 24, tt, g.top_col[i], g.size)
+                                local tw, th = vis.measure_badge(tt, g.size, false)
+                                vis.draw_badge(s.top, sc.X - tw * 0.5, cur_y, tt, g.top_col[i], g.size)
+                                cur_y = cur_y + th + 4
                             else
                                 vis.hide_badge(s.top)
+                            end
+                            local hum = g.hums and g.hums[i]
+                            if s.mid and hum and hum.MaxHealth > 0 and g.show_health and g.show_health() then
+                                local pct = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
+                                local hp_txt = math.floor(pct * 100) .. "%"
+                                local hw, hh = vis.measure_badge(hp_txt, g.size, false)
+                                vis.draw_badge(s.mid, sc.X - hw * 0.5, cur_y, hp_txt, vis.pct_color(pct), g.size)
+                                cur_y = cur_y + hh + 4
+                            elseif s.mid then
+                                vis.hide_badge(s.mid)
                             end
                             local bt = g.bot_text[i]
                             if not bt and g.show_dist and g.show_dist() then
@@ -928,7 +946,7 @@ function vis.render(cam_pos)
                             end
                             if bt then
                                 local bw = vis.measure_badge(bt, g.size, false)
-                                vis.draw_badge(s.bot, sc.X - bw * 0.5, sc.Y + 4, bt, g.bot_col[i] or col_text, g.size)
+                                vis.draw_badge(s.bot, sc.X - bw * 0.5, cur_y, bt, g.bot_col[i] or col_text, g.size)
                             else
                                 vis.hide_badge(s.bot)
                             end
@@ -940,6 +958,7 @@ function vis.render(cam_pos)
             for i = idx + 1, g.used do
                 local s = pool[i]
                 vis.hide_badge(s.top)
+                if s.mid then vis.hide_badge(s.mid) end
                 vis.hide_badge(s.bot)
             end
             g.used = idx
@@ -964,6 +983,7 @@ function vis.unload()
         local pool = groups[gi].pool
         for i = 1, #pool do
             vis.remove_badge(pool[i].top)
+            if pool[i].mid then vis.remove_badge(pool[i].mid) end
             vis.remove_badge(pool[i].bot)
         end
     end
