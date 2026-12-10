@@ -767,6 +767,13 @@ function vis.group(opts)
         top_col = table.create(cap),
         bot_text = table.create(cap),
         bot_col = table.create(cap),
+        w_count = 0,
+        w_parts = table.create(cap),
+        w_hums = has_hp and table.create(cap) or nil,
+        w_top_text = table.create(cap),
+        w_top_col = table.create(cap),
+        w_bot_text = table.create(cap),
+        w_bot_col = table.create(cap),
         active = opts.active,
         max_dist = opts.max_dist,
         show_dist = opts.show_dist,
@@ -779,19 +786,29 @@ function vis.group(opts)
 end
 
 function vis.clear(g)
-    g.count = 0
+    g.w_count = 0
 end
 
 function vis.push(g, part, top_text, top_col, bot_text, bot_col, hum)
-    local n = g.count + 1
+    local n = g.w_count + 1
     if n > g.cap then return end
-    g.count = n
-    g.parts[n] = part
-    if g.hums then g.hums[n] = hum end
-    g.top_text[n] = top_text
-    g.top_col[n] = to_col(top_col)
-    g.bot_text[n] = bot_text
-    g.bot_col[n] = to_col(bot_col)
+    g.w_count = n
+    g.w_parts[n] = part
+    if g.w_hums then g.w_hums[n] = hum end
+    g.w_top_text[n] = top_text
+    g.w_top_col[n] = to_col(top_col)
+    g.w_bot_text[n] = bot_text
+    g.w_bot_col[n] = to_col(bot_col)
+end
+
+function vis.commit(g)
+    g.parts, g.w_parts = g.w_parts, g.parts
+    if g.hums then g.hums, g.w_hums = g.w_hums, g.hums end
+    g.top_text, g.w_top_text = g.w_top_text, g.top_text
+    g.top_col, g.w_top_col = g.w_top_col, g.top_col
+    g.bot_text, g.w_bot_text = g.w_bot_text, g.bot_text
+    g.bot_col, g.w_bot_col = g.w_bot_col, g.bot_col
+    g.count = g.w_count
 end
 
 local function hide_group(g)
