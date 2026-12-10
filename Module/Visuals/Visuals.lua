@@ -4,7 +4,7 @@ local vis = {}
 local groups = {}
 local image_cache = {}
 
--- Exact BreezeUI Monospace character widths (eliminates TextBounds / Center=true)
+-- Exact BreezeUI Drawing.Fonts.System character widths (eliminates TextBounds / Center=true)
 local chars = {
     [" "] = 0.250,
     ["i"] = 0.223, ["j"] = 0.227, ["l"] = 0.223, ["I"] = 0.227,
@@ -30,9 +30,12 @@ local chars = {
     ["W"] = 0.840,
 }
 
-local col_glass_bg = Color3.fromRGB(18, 20, 26)
-local col_glass_bd = Color3.fromRGB(255, 255, 255)
-local col_slot_bg  = Color3.fromRGB(30, 34, 44)
+local font_system = (Drawing and Drawing.Fonts and Drawing.Fonts.System) or 1
+
+local col_glass_bg = Color3.fromRGB(16, 18, 24)
+local col_glass_bd = Color3.fromRGB(95, 105, 130)
+local col_slot_bg  = Color3.fromRGB(28, 32, 42)
+local col_text     = Color3.fromRGB(240, 244, 250)
 local col_pct_low  = Color3.fromRGB(239, 68, 68)
 local col_pct_mid  = Color3.fromRGB(245, 158, 11)
 local col_pct_high = Color3.fromRGB(34, 197, 94)
@@ -85,68 +88,81 @@ function vis.make_badge(font_size, with_icon)
     local bg = Drawing.new("Square")
     bg.Filled = true
     bg.Color = col_glass_bg
-    bg.Transparency = 0.72
+    bg.Transparency = 0.78
     bg.Corner = 6
+    bg.ZIndex = 1
     bg.Visible = false
 
     local bd = Drawing.new("Square")
     bd.Filled = false
     bd.Thickness = 1
     bd.Color = col_glass_bd
-    bd.Transparency = 0.22
+    bd.Transparency = 0.25
     bd.Corner = 6
+    bd.ZIndex = 2
     bd.Visible = false
-
-    local tx = Drawing.new("Text")
-    tx.Size = font_size or 13
-    tx.Font = Drawing.Fonts.Monospace
-    tx.Center = false
-    tx.Outline = false
-    tx.Visible = false
 
     local ic = nil
     if with_icon then
         ic = Drawing.new("Image")
         ic.Size = Vector2.new(13, 13)
         ic.Rounding = 3
+        ic.ZIndex = 3
         ic.Visible = false
     end
 
-    return { bg = bg, bd = bd, tx = tx, ic = ic }
+    local tx = Drawing.new("Text")
+    tx.Size = font_size or 13
+    tx.Font = font_system
+    tx.Center = false
+    tx.Outline = false
+    tx.ZIndex = 3
+    tx.Visible = false
+
+    return { bg = bg, bd = bd, ic = ic, tx = tx, last_data = nil }
 end
 
-function vis.draw_badge(b, cx, cy, text, col, size, icon_bytes)
+function vis.measure_badge(text, size, has_icon)
     local tw, th = vis.measure(text, size)
-    local pad_x, pad_y = 7, 3
-    local has_ic = b.ic and icon_bytes
-    local ic_w = has_ic and 17 or 0
-    local bw, bh = tw + pad_x * 2 + ic_w, th + pad_y * 2
-    local bx = math.floor(cx - bw * 0.5)
-    local by = math.floor(cy)
+    local pad_x, pad_y = 8, 4
+    local ic_w = has_icon and 18 or 0
+    return tw + pad_x * 2 + ic_w, th + pad_y * 2
+end
 
-    b.bg.Position = Vector2.new(bx, by)
+function vis.draw_badge(b, bx, by, text, col, size, icon_bytes)
+    local tw, th = vis.measure(text, size)
+    local pad_x, pad_y = 8, 4
+    local has_ic = b.ic and icon_bytes
+    local ic_w = has_ic and 18 or 0
+    local bw, bh = tw + pad_x * 2 + ic_w, th + pad_y * 2
+    local x, y = math.floor(bx), math.floor(by)
+
+    b.bg.Position = Vector2.new(x, y)
     b.bg.Size = Vector2.new(bw, bh)
     b.bg.Visible = true
 
-    b.bd.Position = Vector2.new(bx, by)
+    b.bd.Position = Vector2.new(x, y)
     b.bd.Size = Vector2.new(bw, bh)
     b.bd.Visible = true
 
     if b.ic then
         if has_ic then
-            b.ic.Data = icon_bytes
-            b.ic.Position = Vector2.new(bx + pad_x, by + pad_y)
+            if b.last_data ~= icon_bytes then
+                b.ic.Data = icon_bytes
+                b.last_data = icon_bytes
+            end
+            b.ic.Position = Vector2.new(x + pad_x, y + pad_y)
             b.ic.Visible = true
         else
             b.ic.Visible = false
         end
     end
 
-    b.tx.Position = Vector2.new(bx + pad_x + ic_w, by + pad_y)
+    b.tx.Position = Vector2.new(x + pad_x + ic_w, y + pad_y)
     b.tx.Text = text
-    b.tx.Color = col
+    b.tx.Color = col or col_text
     b.tx.Visible = true
-    return bh
+    return bw, bh
 end
 
 function vis.hide_badge(b)
@@ -163,28 +179,29 @@ function vis.remove_badge(b)
     if b.ic then b.ic:Remove() end
 end
 
-function vis.make_box3d(col)
-    local lines = table.create(12)
-    for i = 1, 12 do
-        local l = Drawing.new("Line")
-        l.Thickness = 1.2
-        l.Color = col or col_glass_bd
-        l.Visible = false
-        lines[i] = l
-    end
-    return { lines = lines, pts = table.create(8) }
-end
-
 function vis.bounds(model)
     local hrp = model:FindFirstChild("HumanoidRootPart")
     if hrp then
-        return hrp.CFrame, Vector3.new(4, 5.5, 2.5)
+        return hrp.CFrame, Vector3.new(3.2, 5.2, 1.8)
     end
     local p = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
     if p then
         return p.CFrame, p.Size
     end
     return nil, nil
+end
+
+function vis.make_box3d(col)
+    local lines = table.create(12)
+    for i = 1, 12 do
+        local l = Drawing.new("Line")
+        l.Thickness = 1.2
+        l.Color = col or col_glass_bd
+        l.ZIndex = 1
+        l.Visible = false
+        lines[i] = l
+    end
+    return { lines = lines, pts = table.create(8) }
 end
 
 function vis.draw_box3d(box, cf, size, col)
@@ -244,16 +261,18 @@ function vis.make_section(max_rows, font_size)
     local bg = Drawing.new("Square")
     bg.Filled = true
     bg.Color = col_glass_bg
-    bg.Transparency = 0.72
+    bg.Transparency = 0.78
     bg.Corner = 8
+    bg.ZIndex = 1
     bg.Visible = false
 
     local bd = Drawing.new("Square")
     bd.Filled = false
     bd.Thickness = 1
     bd.Color = col_glass_bd
-    bd.Transparency = 0.22
+    bd.Transparency = 0.25
     bd.Corner = 8
+    bd.ZIndex = 2
     bd.Visible = false
 
     local rows = table.create(max_rows)
@@ -261,37 +280,39 @@ function vis.make_section(max_rows, font_size)
         local ibg = Drawing.new("Square")
         ibg.Filled = true
         ibg.Color = col_slot_bg
-        ibg.Transparency = 0.55
+        ibg.Transparency = 0.65
         ibg.Corner = 5
+        ibg.ZIndex = 2
         ibg.Visible = false
 
         local img = Drawing.new("Image")
         img.Size = Vector2.new(16, 16)
         img.Rounding = 4
+        img.ZIndex = 3
         img.Visible = false
 
         local tx = Drawing.new("Text")
         tx.Size = font_size or 12
-        tx.Font = Drawing.Fonts.Monospace
+        tx.Font = font_system
         tx.Center = false
         tx.Outline = false
+        tx.ZIndex = 3
         tx.Visible = false
 
-        rows[i] = { ibg = ibg, img = img, tx = tx }
+        rows[i] = { ibg = ibg, img = img, tx = tx, last_data = nil }
     end
 
     return { bg = bg, bd = bd, rows = rows, max_rows = max_rows, size = font_size or 12 }
 end
 
--- items: array of { text = string|nil, color = Color3|nil, icon = bytes|nil }
 function vis.draw_section(sec, x, y, items)
     local count = math.min(#items, sec.max_rows)
     if count == 0 then
         vis.hide_section(sec)
-        return
+        return 0, 0
     end
 
-    local pad = 7
+    local pad = 8
     local row_h = 22
     local gap = 4
     local max_w = 0
@@ -330,7 +351,10 @@ function vis.draw_section(sec, x, y, items)
             r.ibg.Size = Vector2.new(20, 20)
             r.ibg.Visible = true
 
-            r.img.Data = it.icon
+            if r.last_data ~= it.icon then
+                r.img.Data = it.icon
+                r.last_data = it.icon
+            end
             r.img.Position = Vector2.new(rx + 2, ry + 3)
             r.img.Visible = true
             rx = rx + 26
@@ -340,9 +364,9 @@ function vis.draw_section(sec, x, y, items)
         end
 
         if it.text and it.text ~= "" then
-            r.tx.Position = Vector2.new(rx, ry + 4)
+            r.tx.Position = Vector2.new(rx, ry + math.floor((row_h - sec.size) * 0.5))
             r.tx.Text = it.text
-            r.tx.Color = it.color or col_glass_bd
+            r.tx.Color = it.color or col_text
             r.tx.Visible = true
         else
             r.tx.Visible = false
@@ -355,6 +379,8 @@ function vis.draw_section(sec, x, y, items)
         r.img.Visible = false
         r.tx.Visible = false
     end
+
+    return sw, sh
 end
 
 function vis.hide_section(sec)
@@ -376,6 +402,98 @@ function vis.remove_section(sec)
         r.ibg:Remove()
         r.img:Remove()
         r.tx:Remove()
+    end
+end
+
+-- Tag Pack: groups badges into a single customizable container
+-- opts: { max_tags = 4, anchor = "top"|"bottom"|"left"|"right", layout = "vertical"|"horizontal", gap = 4, font_size = 13 }
+function vis.make_pack(opts)
+    local cap = (opts and opts.max_tags) or 4
+    local size = (opts and opts.font_size) or 13
+    local badges = table.create(cap)
+    for i = 1, cap do
+        badges[i] = vis.make_badge(size, true)
+    end
+    return {
+        badges = badges,
+        cap = cap,
+        size = size,
+        anchor = (opts and opts.anchor) or "top",
+        layout = (opts and opts.layout) or "vertical",
+        gap = (opts and opts.gap) or 4,
+        ws = table.create(cap),
+        hs = table.create(cap),
+    }
+end
+
+function vis.draw_pack(pack, min_x, min_y, max_x, max_y, entries)
+    local count = math.min(#entries, pack.cap)
+    if count == 0 then
+        vis.hide_pack(pack)
+        return
+    end
+
+    local gap = pack.gap
+    local ws, hs = pack.ws, pack.hs
+    local total_w, total_h = 0, 0
+
+    for i = 1, count do
+        local e = entries[i]
+        local w, h = vis.measure_badge(e.text, pack.size, e.icon ~= nil)
+        ws[i], hs[i] = w, h
+        if pack.layout == "horizontal" then
+            total_w = total_w + w + (i > 1 and gap or 0)
+            if h > total_h then total_h = h end
+        else
+            total_h = total_h + h + (i > 1 and gap or 0)
+            if w > total_w then total_w = w end
+        end
+    end
+
+    local cx = (min_x + max_x) * 0.5
+    local cy = (min_y + max_y) * 0.5
+    local sx, sy
+    local anc = pack.anchor
+    if anc == "top" then
+        sx = cx - total_w * 0.5
+        sy = min_y - total_h - 6
+    elseif anc == "bottom" then
+        sx = cx - total_w * 0.5
+        sy = max_y + 6
+    elseif anc == "left" then
+        sx = min_x - total_w - 8
+        sy = cy - total_h * 0.5
+    else -- "right"
+        sx = max_x + 8
+        sy = cy - total_h * 0.5
+    end
+
+    local cur_x, cur_y = sx, sy
+    for i = 1, count do
+        local e = entries[i]
+        local bx = (pack.layout == "vertical" and (anc == "top" or anc == "bottom")) and (cx - ws[i] * 0.5) or cur_x
+        vis.draw_badge(pack.badges[i], bx, cur_y, e.text, e.color, pack.size, e.icon)
+        if pack.layout == "horizontal" then
+            cur_x = cur_x + ws[i] + gap
+        else
+            cur_y = cur_y + hs[i] + gap
+        end
+    end
+
+    for i = count + 1, pack.cap do
+        vis.hide_badge(pack.badges[i])
+    end
+end
+
+function vis.hide_pack(pack)
+    for i = 1, pack.cap do
+        vis.hide_badge(pack.badges[i])
+    end
+end
+
+function vis.remove_pack(pack)
+    for i = 1, pack.cap do
+        vis.remove_badge(pack.badges[i])
     end
 end
 
@@ -479,13 +597,15 @@ function vis.render(cam_pos)
                             local s = pool[idx]
                             local tt = g.top_text[i]
                             if tt then
-                                vis.draw_badge(s.top, sc.X, sc.Y - 22, tt, g.top_col[i], g.size)
+                                local tw = vis.measure_badge(tt, g.size, false)
+                                vis.draw_badge(s.top, sc.X - tw * 0.5, sc.Y - 24, tt, g.top_col[i], g.size)
                             else
                                 vis.hide_badge(s.top)
                             end
                             local bt = g.bot_text[i]
                             if bt then
-                                vis.draw_badge(s.bot, sc.X, sc.Y + 4, bt, g.bot_col[i], g.size)
+                                local bw = vis.measure_badge(bt, g.size, false)
+                                vis.draw_badge(s.bot, sc.X - bw * 0.5, sc.Y + 4, bt, g.bot_col[i], g.size)
                             else
                                 vis.hide_badge(s.bot)
                             end
