@@ -47,8 +47,27 @@ local box_edges = {
     { 1, 5 }, { 2, 6 }, { 3, 7 }, { 4, 8 },
 }
 
+local function to_col(c)
+    if type(c) == "table" then
+        return Color3.fromRGB(c[1], c[2], c[3])
+    end
+    return c
+end
+
+local function norm_align(a)
+    if a == "mid" or a == nil then return "center" end
+    return a
+end
+
 local function lerp_col(a, b, t)
     return Color3.new(a.R + (b.R - a.R) * t, a.G + (b.G - a.G) * t, a.B + (b.B - a.B) * t)
+end
+
+function vis.color(r, g, b)
+    if type(r) == "table" then
+        return Color3.fromRGB(r[1], r[2], r[3])
+    end
+    return Color3.fromRGB(r, g, b)
 end
 
 function vis.measure(text, size)
@@ -171,7 +190,7 @@ function vis.draw_badge(b, bx, by, text, col, size, icon_bytes)
         b.tx.Text = text
         b.lt = text
     end
-    b.tx.Color = col or col_text
+    b.tx.Color = to_col(col) or col_text
     b.tx.Visible = true
     return bw, bh
 end
@@ -190,24 +209,47 @@ function vis.remove_badge(b)
     if b.ic then b.ic:Remove() end
 end
 
-function vis.bounds(model, cached_root)
+function vis.bounds(model, cached_root, cached_size)
     local hrp = (cached_root and cached_root.Parent == model) and cached_root or model:FindFirstChild("HumanoidRootPart")
     if hrp then
-        return hrp.CFrame, Vector3.new(3.2, 5.2, 1.8), hrp
+        return hrp.CFrame, Vector3.new(3.2, 5.2, 1.8), hrp, nil
     end
-    local p = (cached_root and cached_root.Parent == model) and cached_root or (model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart"))
-    if p then
-        return p.CFrame, p.Size, p
+
+    if cached_root and cached_root.Parent == model and cached_size then
+        return cached_root.CFrame, cached_size, cached_root, cached_size
     end
-    return nil, nil, nil
+
+    if model:IsA("BasePart") then
+        return model.CFrame, model.Size, model, model.Size
+    end
+
+    local p = model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart")
+    if not p then return nil, nil, nil, nil end
+
+    -- Compute multi-part object bounds once and cache
+    local min_v = Vector3.new(99999, 99999, 99999)
+    local max_v = Vector3.new(-99999, -99999, -99999)
+    local count = 0
+    for _, c in ipairs(model:GetChildren()) do
+        if c:IsA("BasePart") then
+            count = count + 1
+            local lp = c.Position - p.Position
+            local hs = c.Size * 0.5
+            min_v = min_v:Min(lp - hs)
+            max_v = max_v:Max(lp + hs)
+        end
+    end
+    local sz = count > 1 and (max_v - min_v) or p.Size
+    return p.CFrame, sz, p, sz
 end
 
 function vis.make_box3d(col)
+    local c = to_col(col) or col_glass_bd
     local lines = table.create(12)
     for i = 1, 12 do
         local l = Drawing.new("Line")
         l.Thickness = 1.2
-        l.Color = col or col_glass_bd
+        l.Color = c
         l.ZIndex = 1
         l.Visible = false
         lines[i] = l
@@ -246,13 +288,14 @@ function vis.draw_box3d(box, cf, size, col)
         end
     end
 
+    local c = col and to_col(col) or nil
     for i = 1, 12 do
         local e = box_edges[i]
         local p1, p2 = pts[e[1]], pts[e[2]]
         local l = lines[i]
         l.From = Vector2.new(p1.X, p1.Y)
         l.To = Vector2.new(p2.X, p2.Y)
-        if col then l.Color = col end
+        if c then l.Color = c end
         l.Visible = true
     end
 
@@ -267,7 +310,7 @@ function vis.remove_box3d(box)
     for i = 1, 12 do box.lines[i]:Remove() end
 end
 
-function vis.make_section(max_rows, font_size)
+function vis.make_section(max_rows, font_size, align)
     local bg = Drawing.new("Square")
     bg.Filled = true
     bg.Color = col_glass_bg
@@ -309,10 +352,10 @@ function vis.make_section(max_rows, font_size)
         tx.ZIndex = 3
         tx.Visible = false
 
-        rows[i] = { ibg = ibg, img = img, tx = tx, last_data = nil }
+        rows[i] = { ibg = ibg, img = img, tx = tx, last_data = nil, rw = 0 }
     end
 
-    return { bg = bg, bd = bd, rows = rows, max_rows = max_rows, size = font_size or 12 }
+    return { bg = bg, bd = bd, rows = rows, max_rows = max_rows, size = font_size or 12, align = norm_align(align) }
 end
 
 function vis.draw_section(sec, x, y, items)
@@ -335,6 +378,7 @@ function vis.draw_section(sec, x, y, items)
             local tw = vis.measure(it.text, sec.size)
             rw = rw + (it.icon and 6 or 0) + tw
         end
+        sec.rows[i].rw = rw
         if rw > max_w then max_w = rw end
     end
 
@@ -350,11 +394,21 @@ function vis.draw_section(sec, x, y, items)
     sec.bd.Size = Vector2.new(sw, sh)
     sec.bd.Visible = true
 
+    local align = sec.align
+    local inner_w = sw - pad * 2
+
     for i = 1, count do
         local it = items[i]
         local r = sec.rows[i]
         local ry = sy + pad + (i - 1) * (row_h + gap)
-        local rx = sx + pad
+        local rx
+        if align == "left" then
+            rx = sx + pad
+        elseif align == "right" then
+            rx = sx + sw - pad - r.rw
+        else
+            rx = sx + pad + math.floor((inner_w - r.rw) * 0.5)
+        end
 
         if it.icon then
             r.ibg.Position = Vector2.new(rx, ry + 1)
@@ -376,7 +430,7 @@ function vis.draw_section(sec, x, y, items)
         if it.text and it.text ~= "" then
             r.tx.Position = Vector2.new(rx, ry + math.floor((row_h - sec.size) * 0.5))
             r.tx.Text = it.text
-            r.tx.Color = it.color or col_text
+            r.tx.Color = to_col(it.color) or col_text
             r.tx.Visible = true
         else
             r.tx.Visible = false
@@ -416,7 +470,7 @@ function vis.remove_section(sec)
 end
 
 -- Tag Pack: groups badges into a single customizable container
--- opts: { max_tags = 4, anchor = "top"|"bottom"|"left"|"right", layout = "vertical"|"horizontal", gap = 4, font_size = 13 }
+-- opts: { max_tags=4, anchor="top"|"bottom"|"left"|"right", layout="vertical"|"horizontal", align="center"|"left"|"right", valign="center"|"top"|"bottom", gap=4, font_size=13 }
 function vis.make_pack(opts)
     local cap = (opts and opts.max_tags) or 4
     local size = (opts and opts.font_size) or 13
@@ -430,6 +484,8 @@ function vis.make_pack(opts)
         size = size,
         anchor = (opts and opts.anchor) or "top",
         layout = (opts and opts.layout) or "vertical",
+        align = norm_align(opts and opts.align),
+        valign = norm_align(opts and opts.valign),
         gap = (opts and opts.gap) or 4,
         ws = table.create(cap),
         hs = table.create(cap),
@@ -462,26 +518,42 @@ function vis.draw_pack(pack, min_x, min_y, max_x, max_y, entries)
 
     local cx = (min_x + max_x) * 0.5
     local cy = (min_y + max_y) * 0.5
-    local sx, sy
     local anc = pack.anchor
-    if anc == "top" then
-        sx = cx - total_w * 0.5
-        sy = min_y - total_h - 6
-    elseif anc == "bottom" then
-        sx = cx - total_w * 0.5
-        sy = max_y + 6
-    elseif anc == "left" then
-        sx = min_x - total_w - 8
-        sy = cy - total_h * 0.5
-    else -- "right"
-        sx = max_x + 8
-        sy = cy - total_h * 0.5
+    local align = pack.align
+    local valign = pack.valign
+    local sx, sy
+
+    if anc == "top" or anc == "bottom" then
+        if align == "left" then
+            sx = min_x
+        elseif align == "right" then
+            sx = max_x - total_w
+        else
+            sx = cx - total_w * 0.5
+        end
+        sy = anc == "top" and (min_y - total_h - 6) or (max_y + 6)
+    else
+        sx = anc == "left" and (min_x - total_w - 8) or (max_x + 8)
+        if valign == "top" then
+            sy = min_y
+        elseif valign == "bottom" then
+            sy = max_y - total_h
+        else
+            sy = cy - total_h * 0.5
+        end
     end
 
     local cur_x, cur_y = sx, sy
     for i = 1, count do
         local e = entries[i]
-        local bx = (pack.layout == "vertical" and (anc == "top" or anc == "bottom")) and (cx - ws[i] * 0.5) or cur_x
+        local bx = cur_x
+        if pack.layout == "vertical" then
+            if align == "center" then
+                bx = sx + (total_w - ws[i]) * 0.5
+            elseif align == "right" then
+                bx = sx + total_w - ws[i]
+            end
+        end
         vis.draw_badge(pack.badges[i], bx, cur_y, e.text, e.color, pack.size, e.icon)
         if pack.layout == "horizontal" then
             cur_x = cur_x + ws[i] + gap
@@ -525,8 +597,36 @@ function vis.fov(enabled, radius, color)
     dirty_fov = true
     fov_circle.Position = userinput:GetMouseLocation()
     fov_circle.Radius = radius
-    fov_circle.Color = color
+    fov_circle.Color = to_col(color)
     fov_circle.Visible = true
+end
+
+function vis.target(opts)
+    local sec_cfg = opts.section
+    local t = {
+        model = opts.model,
+        active = opts.active,
+        box = opts.box3d ~= false and vis.make_box3d(opts.box_color) or nil,
+        box_color = to_col(opts.box_color),
+        pack = opts.pack and vis.make_pack(opts.pack) or nil,
+        tags = opts.tags,
+        sec = sec_cfg and vis.make_section(sec_cfg.max_rows or 4, sec_cfg.font_size, sec_cfg.align) or nil,
+        sec_anchor = sec_cfg and (sec_cfg.anchor or "right") or "right",
+        sec_gap = sec_cfg and (sec_cfg.gap or 8) or 8,
+        items = opts.items,
+        dirty = false,
+        root = nil,
+        size = nil,
+    }
+    targets[#targets + 1] = t
+    return t
+end
+
+local function hide_target(t)
+    if t.box then vis.hide_box3d(t.box) end
+    if t.pack then vis.hide_pack(t.pack) end
+    if t.sec then vis.hide_section(t.sec) end
+    t.dirty = false
 end
 
 function vis.group(opts)
@@ -568,9 +668,9 @@ function vis.push(g, part, top_text, top_col, bot_text, bot_col)
     g.count = n
     g.parts[n] = part
     g.top_text[n] = top_text
-    g.top_col[n] = top_col
+    g.top_col[n] = to_col(top_col)
     g.bot_text[n] = bot_text
-    g.bot_col[n] = bot_col
+    g.bot_col[n] = to_col(bot_col)
 end
 
 local function hide_group(g)
@@ -584,32 +684,6 @@ local function hide_group(g)
     g.dirty = false
 end
 
-function vis.target(opts)
-    local t = {
-        model = opts.model,
-        active = opts.active,
-        box = opts.box3d ~= false and vis.make_box3d(opts.box_color) or nil,
-        box_color = opts.box_color,
-        pack = opts.pack and vis.make_pack(opts.pack) or nil,
-        tags = opts.tags,
-        sec = opts.section and vis.make_section(opts.section.max_rows or 4, opts.section.font_size) or nil,
-        sec_anchor = opts.section and (opts.section.anchor or "right") or "right",
-        sec_gap = opts.section and (opts.section.gap or 8) or 8,
-        items = opts.items,
-        dirty = false,
-        root = nil,
-    }
-    targets[#targets + 1] = t
-    return t
-end
-
-local function hide_target(t)
-    if t.box then vis.hide_box3d(t.box) end
-    if t.pack then vis.hide_pack(t.pack) end
-    if t.sec then vis.hide_section(t.sec) end
-    t.dirty = false
-end
-
 function vis.render(cam_pos)
     for ti = 1, #targets do
         local t = targets[ti]
@@ -618,8 +692,8 @@ function vis.render(cam_pos)
         if not on or not m or not m.Parent then
             if t.dirty then hide_target(t) end
         else
-            local cf, sz, root = vis.bounds(m, t.root)
-            t.root = root
+            local cf, sz, root, csz = vis.bounds(m, t.root, t.size)
+            t.root, t.size = root, csz
             if not cf then
                 if t.dirty then hide_target(t) end
             else
