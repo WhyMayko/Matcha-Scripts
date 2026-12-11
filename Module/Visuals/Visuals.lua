@@ -1,5 +1,4 @@
 local http = game:GetService("HttpService")
-local userinput = game:GetService("UserInputService")
 
 local vis = {}
 local groups = {}
@@ -610,7 +609,9 @@ fov_circle.Thickness = 1.5
 fov_circle.NumSides = 32
 fov_circle.Filled = false
 local dirty_fov = false
+local fov_x, fov_y, fov_r = 0, 0, 0
 
+-- Matcha has no mouse-position API, so the FOV circle is anchored to the viewport centre.
 function vis.fov(enabled, radius, color)
     if not enabled then
         if dirty_fov then
@@ -619,9 +620,14 @@ function vis.fov(enabled, radius, color)
         end
         return
     end
+    local vp = workspace.CurrentCamera.ViewportSize
+    local cx, cy = vp.X * 0.5, vp.Y * 0.5
+    if cx ~= fov_x or cy ~= fov_y or radius ~= fov_r then
+        fov_x, fov_y, fov_r = cx, cy, radius
+        fov_circle.Position = Vector2.new(cx, cy)
+        fov_circle.Radius = radius
+    end
     dirty_fov = true
-    fov_circle.Position = userinput:GetMouseLocation()
-    fov_circle.Radius = radius
     fov_circle.Color = to_col(color)
     fov_circle.Visible = true
 end
@@ -694,6 +700,8 @@ function vis.target(opts)
     local sec_cfg = opts.section
     local box_mode = opts.box or (opts.box3d == false and false or "3d")
     local scale_mode = opts.scale or (opts.lock and "static" or "auto")
+    local tracer_origin = opts.tracer_origin or "bottom"
+    assert(tracer_origin == "bottom" or tracer_origin == "center", "tracer_origin must be 'bottom' or 'center'!")
     local t = {
         model = opts.model,
         active = opts.active,
@@ -706,7 +714,7 @@ function vis.target(opts)
         box2d = (box_mode == "2d" or box_mode == "bounding") and vis.make_box2d(opts.box_color, opts.box_corner) or nil,
         box_color = to_col(opts.box_color),
         tracer = opts.tracer and vis.make_tracer(opts.tracer_color or opts.box_color) or nil,
-        tracer_origin = opts.tracer_origin or "bottom",
+        tracer_origin = tracer_origin,
         tracer_color = to_col(opts.tracer_color or opts.box_color),
         pack = opts.pack and vis.make_pack(opts.pack) or nil,
         base_pack_size = opts.pack and (opts.pack.font_size or 13) or 13,
@@ -900,9 +908,6 @@ function vis.render(cam_pos)
                         local ox, oy
                         if t.tracer_origin == "center" then
                             ox, oy = vp.X * 0.5, vp.Y * 0.5
-                        elseif t.tracer_origin == "mouse" then
-                            local ml = userinput:GetMouseLocation()
-                            ox, oy = ml.X, ml.Y
                         else
                             ox, oy = vp.X * 0.5, vp.Y
                         end
