@@ -4,6 +4,7 @@ local vis = {}
 local groups = {}
 local targets = {}
 local circles = {}
+local managers = {}
 local image_cache = {}
 
 -- Exact BreezeUI Drawing.Fonts.System character widths (eliminates TextBounds / Center=true)
@@ -231,6 +232,30 @@ function vis.remove_badge(b)
     b.bd:Remove()
     b.tx:Remove()
     if b.ic then b.ic:Remove() end
+end
+
+function vis.manager()
+    local manager = { badges = {}, closed = false }
+    function manager:pool(count, size, with_icon)
+        assert(not self.closed, "visual manager is unloaded!")
+        local pool = table.create(count)
+        for i = 1, count do
+            local badge = vis.make_badge(size, with_icon)
+            self.badges[#self.badges + 1] = badge
+            pool[i] = badge
+        end
+        return pool
+    end
+    function manager:hide()
+        for i = 1, #self.badges do vis.hide_badge(self.badges[i]) end
+    end
+    function manager:unload()
+        if self.closed then return end
+        for i = 1, #self.badges do vis.remove_badge(self.badges[i]) end
+        self.badges, self.closed = {}, true
+    end
+    managers[#managers + 1] = manager
+    return manager
 end
 
 function vis.bounds(model, cached_root, cached_size)
@@ -1003,6 +1028,7 @@ function vis.render(cam_pos)
 end
 
 function vis.unload()
+    for i = #managers, 1, -1 do managers[i]:unload() end
     for ci = 1, #circles do
         local lines = circles[ci].lines
         for i = 1, ring_n do lines[i]:Remove() end
