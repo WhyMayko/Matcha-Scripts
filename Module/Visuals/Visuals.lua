@@ -1,4 +1,5 @@
 local http = game:GetService("HttpService")
+local runservice = game:GetService("RunService")
 
 local vis = {}
 local groups = {}
@@ -6,6 +7,34 @@ local targets = {}
 local circles = {}
 local managers = {}
 local image_cache = {}
+local render_connection
+
+local function stop_render()
+    if #managers == 0 and render_connection then
+        render_connection:Disconnect()
+        render_connection = nil
+    end
+end
+
+local function start_render()
+    if render_connection then return end
+    render_connection = runservice.RenderStepped:Connect(function()
+        local camera = workspace.CurrentCamera
+        if not camera then
+            for _, manager in ipairs(managers) do
+                for i = 1, #manager.badges do vis.hide_badge(manager.badges[i]) end
+            end
+            return
+        end
+        local cam_pos = camera.CFrame.Position
+        vis.render(cam_pos)
+        for _, manager in ipairs(managers) do
+            if manager.active then
+                for _, layer in ipairs(manager.layers) do layer:render(cam_pos) end
+            end
+        end
+    end)
+end
 
 -- Exact BreezeUI Drawing.Fonts.System character widths (eliminates TextBounds / Center=true)
 local chars = {
@@ -254,7 +283,7 @@ function vis.remove_badge(b)
 end
 
 function vis.manager()
-    local manager = { badges = {}, groups = {}, active = true, closed = false }
+    local manager = { badges = {}, groups = {}, layers = {}, active = true, closed = false }
     local function make_pool(count, size, with_icon)
         local badges = table.create(count)
         for i = 1, count do
@@ -287,6 +316,7 @@ function vis.manager()
         assert(type(opts.cap) == "number" and opts.cap > 0 and type(opts.size) == "number" and opts.size > 0, "tag layer needs a positive cap and size!")
         assert(type(opts.gap) == "number" and type(opts.offset_x) == "number" and type(opts.offset_y) == "number", "tag layer needs numeric spacing and offsets!")
         assert(type(opts.active) == "function" and type(opts.max_dist) == "function", "tag layer needs active and max_dist callbacks!")
+        assert(type(opts.entries) == "function", "tag layer needs an entries callback!")
         local layer = {
             cap = opts.cap,
             size = opts.size,
@@ -297,6 +327,7 @@ function vis.manager()
             offset_y = opts.offset_y,
             active = opts.active,
             max_dist = opts.max_dist,
+            entries = opts.entries,
             defs = opts.tags,
             pools = table.create(#opts.tags),
             icons = table.create(#opts.tags),
@@ -327,8 +358,9 @@ function vis.manager()
             end
             self.shown = 0
         end
-        function layer:render(cam_pos, entries)
+        function layer:render(cam_pos)
             if manager.closed or not manager.active or not self.active() then self:hide(); return end
+            local entries = self.entries()
             local shown, max_dist = 0, self.max_dist()
             for i = 1, #entries do
                 if shown == self.cap then break end
@@ -397,6 +429,7 @@ function vis.manager()
             end
             self.shown = shown
         end
+        self.layers[#self.layers + 1] = layer
         return layer
     end
     function manager:hide()
@@ -430,9 +463,11 @@ function vis.manager()
         for i = #managers, 1, -1 do
             if managers[i] == self then table.remove(managers, i); break end
         end
-        self.badges, self.groups, self.closed = {}, {}, true
+        self.badges, self.groups, self.layers, self.closed = {}, {}, {}, true
+        stop_render()
     end
     managers[#managers + 1] = manager
+    start_render()
     return manager
 end
 
@@ -1225,6 +1260,7 @@ function vis.unload()
         end
     end
     fov_circle:Remove()
+    stop_render()
 end
 
 _G.Visuals = vis
