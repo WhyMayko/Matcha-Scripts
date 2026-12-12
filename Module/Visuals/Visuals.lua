@@ -93,7 +93,7 @@ local col_pct_low  = Color3.fromRGB(239, 68, 68)
 local col_pct_mid  = Color3.fromRGB(245, 158, 11)
 local col_pct_high = Color3.fromRGB(34, 197, 94)
 local emoji_base = "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/"
-local emoji_ids = { money_bag = "1f4b0", weightlifter = "1f3cb", heart = "2764", map_pin = "1f4cd" }
+local emoji_ids = { money_bag = "1f4b0", weightlifter = "1f3cb", scales = "2696", heart = "2764", map_pin = "1f4cd" }
 
 local box_edges = {
     { 1, 2 }, { 2, 4 }, { 4, 3 }, { 3, 1 },
