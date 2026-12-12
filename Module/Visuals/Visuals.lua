@@ -42,6 +42,8 @@ local col_text     = Color3.fromRGB(240, 244, 250)
 local col_pct_low  = Color3.fromRGB(239, 68, 68)
 local col_pct_mid  = Color3.fromRGB(245, 158, 11)
 local col_pct_high = Color3.fromRGB(34, 197, 94)
+local emoji_base = "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/"
+local emoji_ids = { money_bag = "1f4b0", weightlifter = "1f3cb", heart = "2764", map_pin = "1f4cd" }
 
 local box_edges = {
     { 1, 2 }, { 2, 4 }, { 4, 3 }, { 3, 1 },
@@ -127,6 +129,23 @@ function vis.image(src)
     end
     image_cache[key] = false
     return nil
+end
+
+function vis.emoji(name)
+    local id = emoji_ids[name]
+    assert(id, "unknown emoji name: " .. tostring(name) .. "!")
+    local image = vis.image(emoji_base .. id .. ".png")
+    assert(image, "failed to load emoji: " .. name .. "!")
+    return image
+end
+
+local function icon_data(icon, default)
+    if icon == nil then return vis.emoji(default) end
+    assert(type(icon) == "string", "icon must be an emoji name or image URL!")
+    if string.sub(icon, 1, 4) ~= "http" then return vis.emoji(icon) end
+    local image = vis.image(icon)
+    assert(image, "failed to load icon: " .. icon .. "!")
+    return image
 end
 
 function vis.make_badge(font_size, with_icon)
@@ -235,24 +254,183 @@ function vis.remove_badge(b)
 end
 
 function vis.manager()
-    local manager = { badges = {}, closed = false }
-    function manager:pool(count, size, with_icon)
-        assert(not self.closed, "visual manager is unloaded!")
-        local pool = table.create(count)
+    local manager = { badges = {}, groups = {}, active = true, closed = false }
+    local function make_pool(count, size, with_icon)
+        local badges = table.create(count)
         for i = 1, count do
             local badge = vis.make_badge(size, with_icon)
-            self.badges[#self.badges + 1] = badge
-            pool[i] = badge
+            manager.badges[#manager.badges + 1] = badge
+            badges[i] = badge
         end
-        return pool
+        return badges
+    end
+    function manager:group(opts)
+        assert(not self.closed, "visual manager is unloaded!")
+        assert(type(opts) == "table" and type(opts.active) == "function", "visual group needs an active callback!")
+        local config = {}
+        for key, value in pairs(opts) do config[key] = value end
+        local active = config.active
+        config.active = function() return manager.active and active() end
+        local group = vis.group(config)
+        self.groups[#self.groups + 1] = group
+        for i = 1, #group.pool do
+            local slot = group.pool[i]
+            self.badges[#self.badges + 1] = slot.top
+            if slot.mid then self.badges[#self.badges + 1] = slot.mid end
+            self.badges[#self.badges + 1] = slot.bot
+        end
+        return group
+    end
+    function manager:tags(opts)
+        assert(not self.closed, "visual manager is unloaded!")
+        assert(type(opts) == "table" and type(opts.tags) == "table" and #opts.tags > 0, "tag layer needs tag definitions!")
+        assert(type(opts.cap) == "number" and opts.cap > 0 and type(opts.size) == "number" and opts.size > 0, "tag layer needs a positive cap and size!")
+        assert(type(opts.gap) == "number" and type(opts.offset_x) == "number" and type(opts.offset_y) == "number", "tag layer needs numeric spacing and offsets!")
+        assert(type(opts.active) == "function" and type(opts.max_dist) == "function", "tag layer needs active and max_dist callbacks!")
+        local layer = {
+            cap = opts.cap,
+            size = opts.size,
+            gap = opts.gap,
+            layout = opts.layout,
+            anchor = opts.anchor,
+            offset_x = opts.offset_x,
+            offset_y = opts.offset_y,
+            active = opts.active,
+            max_dist = opts.max_dist,
+            defs = opts.tags,
+            pools = table.create(#opts.tags),
+            icons = table.create(#opts.tags),
+            shown = 0,
+            texts = table.create(opts.cap),
+            colors = table.create(opts.cap),
+            widths = table.create(opts.cap),
+            heights = table.create(opts.cap),
+        }
+        assert(type(opts.cap) == "number" and opts.cap % 1 == 0 and opts.cap > 0, "tag cap must be a positive integer!")
+        assert(layer.layout == "horizontal" or layer.layout == "vertical", "tag layout must be horizontal or vertical!")
+        assert(layer.anchor == "top" or layer.anchor == "bottom" or layer.anchor == "left" or layer.anchor == "right", "tag anchor must be top, bottom, left or right!")
+        for slot = 1, layer.cap do
+            layer.texts[slot], layer.colors[slot] = table.create(#layer.defs), table.create(#layer.defs)
+            layer.widths[slot], layer.heights[slot] = table.create(#layer.defs), table.create(#layer.defs)
+        end
+        for i = 1, #layer.defs do
+            local def = layer.defs[i]
+            assert(type(def.text) == "function", "each tag needs a text callback!")
+            assert(type(def.icon) == "string", "each tag needs an emoji name or image URL!")
+            assert(def.color ~= nil, "each tag needs a color!")
+            layer.pools[i] = make_pool(layer.cap, layer.size, true)
+            layer.icons[i] = icon_data(def.icon)
+        end
+        function layer:hide()
+            for slot = 1, self.shown do
+                for tag = 1, #self.defs do vis.hide_badge(self.pools[tag][slot]) end
+            end
+            self.shown = 0
+        end
+        function layer:render(cam_pos, entries)
+            if manager.closed or not manager.active or not self.active() then self:hide(); return end
+            local shown, max_dist = 0, self.max_dist()
+            for i = 1, #entries do
+                if shown == self.cap then break end
+                local entry, part = entries[i], entries[i].part
+                if part.Parent then
+                    local pos = part.Position
+                    if (pos - cam_pos).Magnitude <= max_dist then
+                        local screen, on = WorldToScreen(pos)
+                        if on then
+                            local slot = shown + 1
+                            local texts, colors = self.texts[slot], self.colors[slot]
+                            local widths, heights = self.widths[slot], self.heights[slot]
+                            local total_w, total_h, count = 0, 0, 0
+                            for tag = 1, #self.defs do
+                                local def = self.defs[tag]
+                                local enabled = not def.show or def.show()
+                                local text = enabled and def.text(entry) or nil
+                                texts[tag] = text
+                                if text then
+                                    local w, h = vis.measure_badge(text, self.size, true)
+                                    widths[tag], heights[tag] = w, h
+                                    local color = def.color
+                                    if type(color) == "function" then color = color(entry) end
+                                    colors[tag] = color
+                                    count = count + 1
+                                    if self.layout == "horizontal" then
+                                        total_w = total_w + w + (count > 1 and self.gap or 0)
+                                        total_h = math.max(total_h, h)
+                                    else
+                                        total_w = math.max(total_w, w)
+                                        total_h = total_h + h + (count > 1 and self.gap or 0)
+                                    end
+                                end
+                            end
+                            if count > 0 then
+                                local sx, sy = screen.X - total_w * 0.5 + self.offset_x, screen.Y + self.offset_y
+                                if self.anchor == "top" then sy = screen.Y - total_h - self.offset_y end
+                                if self.anchor == "left" then sx, sy = screen.X - total_w - self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
+                                if self.anchor == "right" then sx, sy = screen.X + self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
+                                local x, y = sx, sy
+                                for tag = 1, #self.defs do
+                                    local text = texts[tag]
+                                    if text then
+                                        local bx, by = x, y
+                                        if self.layout == "horizontal" then
+                                            by = sy + (total_h - heights[tag]) * 0.5
+                                        else
+                                            bx = sx + (total_w - widths[tag]) * 0.5
+                                        end
+                                        vis.draw_badge(self.pools[tag][slot], bx, by, text, colors[tag], self.size, self.icons[tag])
+                                        if self.layout == "horizontal" then x = x + widths[tag] + self.gap else y = y + heights[tag] + self.gap end
+                                    else
+                                        vis.hide_badge(self.pools[tag][slot])
+                                    end
+                                end
+                                shown = slot
+                            else
+                                for tag = 1, #self.defs do vis.hide_badge(self.pools[tag][slot]) end
+                            end
+                        end
+                    end
+                end
+            end
+            for slot = shown + 1, self.shown do
+                for tag = 1, #self.defs do vis.hide_badge(self.pools[tag][slot]) end
+            end
+            self.shown = shown
+        end
+        return layer
     end
     function manager:hide()
+        self.active = false
         for i = 1, #self.badges do vis.hide_badge(self.badges[i]) end
+    end
+    function manager:pool(count, size, with_icon)
+        assert(not self.closed, "visual manager is unloaded!")
+        return make_pool(count, size, with_icon)
+    end
+    function manager:show()
+        assert(not self.closed, "visual manager is unloaded!")
+        self.active = true
     end
     function manager:unload()
         if self.closed then return end
+        self.active = false
         for i = 1, #self.badges do vis.remove_badge(self.badges[i]) end
-        self.badges, self.closed = {}, true
+        for i = 1, #self.groups do
+            local group = self.groups[i]
+            for j = #groups, 1, -1 do
+                if groups[j] == group then table.remove(groups, j); break end
+            end
+            group.pool, group.parts, group.hums = {}, {}, nil
+            group.w_parts, group.w_hums = {}, nil
+            group.top_text, group.top_col, group.bot_text, group.bot_col = {}, {}, {}, {}
+            group.w_top_text, group.w_top_col, group.w_bot_text, group.w_bot_col = {}, {}, {}, {}
+            group.count, group.w_count, group.used = 0, 0, 0
+            group.dirty = false
+        end
+        for i = #managers, 1, -1 do
+            if managers[i] == self then table.remove(managers, i); break end
+        end
+        self.badges, self.groups, self.closed = {}, {}, true
     end
     managers[#managers + 1] = manager
     return manager
@@ -766,9 +944,6 @@ local function hide_target(t)
     t.dirty = false
 end
 
-local url_heart = "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/2764.png"
-local url_pin   = "https://raw.githubusercontent.com/twitter/twemoji/master/assets/72x72/1f4cd.png"
-
 function vis.group(opts)
     local cap = opts.cap or 32
     local size = opts.font_size or 13
@@ -776,8 +951,8 @@ function vis.group(opts)
     local has_dist = opts.show_dist ~= nil
     local use_hp_ic = has_hp and opts.icon_health ~= false
     local use_dist_ic = has_dist and opts.icon_dist ~= false
-    local hp_ic = use_hp_ic and vis.image(type(opts.icon_health) == "string" and opts.icon_health or url_heart) or nil
-    local dist_ic = use_dist_ic and vis.image(type(opts.icon_dist) == "string" and opts.icon_dist or url_pin) or nil
+    local hp_ic = use_hp_ic and icon_data(opts.icon_health, "heart") or nil
+    local dist_ic = use_dist_ic and icon_data(opts.icon_dist, "map_pin") or nil
 
     local pool = table.create(cap)
     for i = 1, cap do
