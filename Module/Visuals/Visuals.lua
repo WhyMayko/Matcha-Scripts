@@ -874,6 +874,12 @@ fov_circle.NumSides = 32
 fov_circle.Filled = false
 local dirty_fov = false
 local fov_x, fov_y, fov_r = 0, 0, 0
+local aim_dot = Drawing.new("Circle")
+aim_dot.Radius = 3
+aim_dot.Thickness = 1
+aim_dot.Filled = true
+aim_dot.Visible = false
+local dot_x, dot_y, dot_color, dot_visible = 0, 0, nil, false
 
 -- Matcha has no mouse-position API, so the FOV circle is anchored to the viewport centre.
 function vis.fov(enabled, radius, color)
@@ -884,7 +890,9 @@ function vis.fov(enabled, radius, color)
         end
         return
     end
-    local vp = workspace.CurrentCamera.ViewportSize
+    local camera = workspace.CurrentCamera
+    if not camera then fov_circle.Visible = false; dirty_fov = false; return end
+    local vp = camera.ViewportSize
     local cx, cy = vp.X * 0.5, vp.Y * 0.5
     if cx ~= fov_x or cy ~= fov_y or radius ~= fov_r then
         fov_x, fov_y, fov_r = cx, cy, radius
@@ -894,6 +902,19 @@ function vis.fov(enabled, radius, color)
     dirty_fov = true
     fov_circle.Color = to_col(color)
     fov_circle.Visible = true
+end
+
+function vis.dot(position, color)
+    if not position then
+        if dot_visible then aim_dot.Visible = false; dot_visible = false end
+        return
+    end
+    if position.X ~= dot_x or position.Y ~= dot_y then
+        dot_x, dot_y = position.X, position.Y
+        aim_dot.Position = position
+    end
+    if color ~= dot_color then dot_color = color; aim_dot.Color = to_col(color) end
+    if not dot_visible then aim_dot.Visible = true; dot_visible = true end
 end
 
 function vis.make_box2d(col, corner)
@@ -1286,6 +1307,7 @@ function vis.unload()
         end
     end
     fov_circle:Remove()
+    aim_dot:Remove()
     stop_render()
 end
 
