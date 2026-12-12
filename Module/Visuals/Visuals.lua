@@ -29,6 +29,17 @@ end
 local function start_render()
     if render_connection then return end
     render_connection = runservice.RenderStepped:Connect(function()
+        local active = false
+        for _, manager in ipairs(managers) do
+            if manager.active then
+                for _, group in ipairs(manager.groups) do if group.active() then active = true; break end end
+                if not active then
+                    for _, layer in ipairs(manager.layers) do if layer.active() then active = true; break end end
+                end
+            end
+            if active then break end
+        end
+        if not active then return end
         local camera = workspace.CurrentCamera
         if not camera then
             for _, manager in ipairs(managers) do
@@ -444,6 +455,7 @@ function vis.manager()
             self.shown = shown
         end
         self.layers[#self.layers + 1] = layer
+        if not layer.active() then layer:hide() end
         return layer
     end
     function manager:hide()
@@ -457,6 +469,7 @@ function vis.manager()
     function manager:show()
         assert(not self.closed, "visual manager is unloaded!")
         self.active = true
+        start_render()
     end
     function manager:unload()
         if self.closed then return end
@@ -481,7 +494,6 @@ function vis.manager()
         stop_render()
     end
     managers[#managers + 1] = manager
-    start_render()
     return manager
 end
 
