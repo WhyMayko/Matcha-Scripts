@@ -2,6 +2,16 @@ local http = game:GetService("HttpService")
 local runservice = game:GetService("RunService")
 
 local vis = {}
+local tag_defaults = {
+    cap = 48,
+    size = 13,
+    gap = 4,
+    layout = "horizontal",
+    anchor = "bottom",
+    offset_x = 0,
+    offset_y = 24,
+    max_dist = function() return 500 end,
+}
 local groups = {}
 local targets = {}
 local circles = {}
@@ -313,31 +323,35 @@ function vis.manager()
     function manager:tags(opts)
         assert(not self.closed, "visual manager is unloaded!")
         assert(type(opts) == "table" and type(opts.tags) == "table" and #opts.tags > 0, "tag layer needs tag definitions!")
-        assert(type(opts.cap) == "number" and opts.cap > 0 and type(opts.size) == "number" and opts.size > 0, "tag layer needs a positive cap and size!")
-        assert(type(opts.gap) == "number" and type(opts.offset_x) == "number" and type(opts.offset_y) == "number", "tag layer needs numeric spacing and offsets!")
-        assert(type(opts.active) == "function" and type(opts.max_dist) == "function", "tag layer needs active and max_dist callbacks!")
+        local cap, size = opts.cap or tag_defaults.cap, opts.size or tag_defaults.size
+        local gap = opts.gap or tag_defaults.gap
+        local layout, anchor = opts.layout or tag_defaults.layout, opts.anchor or tag_defaults.anchor
+        local offset_x, offset_y = opts.offset_x or tag_defaults.offset_x, opts.offset_y or tag_defaults.offset_y
+        local max_dist = opts.max_dist or tag_defaults.max_dist
+        assert(type(cap) == "number" and cap % 1 == 0 and cap > 0 and type(size) == "number" and size > 0, "tag layer needs a positive cap and size!")
+        assert(type(gap) == "number" and type(offset_x) == "number" and type(offset_y) == "number", "tag layer needs numeric spacing and offsets!")
+        assert(type(opts.active) == "function" and type(max_dist) == "function", "tag layer needs active and max_dist callbacks!")
         assert(type(opts.entries) == "function", "tag layer needs an entries callback!")
         local layer = {
-            cap = opts.cap,
-            size = opts.size,
-            gap = opts.gap,
-            layout = opts.layout,
-            anchor = opts.anchor,
-            offset_x = opts.offset_x,
-            offset_y = opts.offset_y,
+            cap = cap,
+            size = size,
+            gap = gap,
+            layout = layout,
+            anchor = anchor,
+            offset_x = offset_x,
+            offset_y = offset_y,
             active = opts.active,
-            max_dist = opts.max_dist,
+            max_dist = max_dist,
             entries = opts.entries,
             defs = opts.tags,
             pools = table.create(#opts.tags),
             icons = table.create(#opts.tags),
             shown = 0,
-            texts = table.create(opts.cap),
-            colors = table.create(opts.cap),
-            widths = table.create(opts.cap),
-            heights = table.create(opts.cap),
+            texts = table.create(cap),
+            colors = table.create(cap),
+            widths = table.create(cap),
+            heights = table.create(cap),
         }
-        assert(type(opts.cap) == "number" and opts.cap % 1 == 0 and opts.cap > 0, "tag cap must be a positive integer!")
         assert(layer.layout == "horizontal" or layer.layout == "vertical", "tag layout must be horizontal or vertical!")
         assert(layer.anchor == "top" or layer.anchor == "bottom" or layer.anchor == "left" or layer.anchor == "right", "tag anchor must be top, bottom, left or right!")
         for slot = 1, layer.cap do
