@@ -39,6 +39,10 @@ function mem.int(addr, off)
     return memory_read("int", addr + off)
 end
 
+function mem.w_ptr(addr, off, val)
+    memory_write("uintptr_t", addr + off, val)
+end
+
 function mem.byte(addr, off)
     return memory_read("byte", addr + off)
 end
@@ -194,6 +198,7 @@ local readers = {
 }
 
 local writers = {
+    ["unsigned __int64"] = mem.w_ptr,
     ["float"] = mem.w_float,
     ["double"] = mem.w_double,
     ["int"] = mem.w_int,
