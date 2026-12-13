@@ -15,6 +15,8 @@ local function load_offsets()
     local tdata = fetch_json(root .. "Types.json")
     assert(data and data["Roblox Version"] == v and data.Offsets, "offsets unavailable for current Roblox version!")
     assert(tdata and tdata["Roblox Version"] == v and tdata.Types, "offset types unavailable for current Roblox version!")
+    local parent_offset = data.Offsets.Instance and data.Offsets.Instance.Parent
+    assert(parent_offset and parent_offset > 0, "required Instance.Parent offset is invalid!")
     return data.Offsets, tdata.Types, v
 end
 
