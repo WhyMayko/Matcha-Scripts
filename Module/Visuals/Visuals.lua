@@ -303,6 +303,18 @@ function vis.remove_badge(b)
     if b.ic then b.ic:Remove() end
 end
 
+local function rank_target(indices, scores, distances, count, limit, index, score, dist, by_price)
+    local at
+    if count < limit then count, at = count + 1, count + 1
+    elseif (by_price and score > scores[count]) or (score == scores[count] and dist < distances[count]) then at = count end
+    while at and at > 1 and ((by_price and score > scores[at - 1]) or (score == scores[at - 1] and dist < distances[at - 1])) do
+        indices[at], scores[at], distances[at] = indices[at - 1], scores[at - 1], distances[at - 1]
+        at = at - 1
+    end
+    if at then indices[at], scores[at], distances[at] = index, score, dist end
+    return count
+end
+
 function vis.manager()
     local manager = { badges = {}, groups = {}, layers = {}, active = true, closed = false }
     local function make_pool(count, size, with_icon)
@@ -362,6 +374,12 @@ function vis.manager()
             colors = table.create(cap),
             widths = table.create(cap),
             heights = table.create(cap),
+            indices = table.create(cap),
+            scores = table.create(cap),
+            distances = table.create(cap),
+            screens = table.create(cap),
+            max_count = opts.max_count,
+            sort_by = opts.sort_by,
         }
         assert(layer.layout == "horizontal" or layer.layout == "vertical", "tag layout must be horizontal or vertical!")
         assert(layer.anchor == "top" or layer.anchor == "bottom" or layer.anchor == "left" or layer.anchor == "right", "tag anchor must be top, bottom, left or right!")
@@ -387,65 +405,76 @@ function vis.manager()
             if manager.closed or not manager.active or not self.active() then self:hide(); return end
             local entries = self.entries()
             local shown, max_dist = 0, self.max_dist()
-            for i = 1, #entries do
-                if shown == self.cap then break end
+            local limit, count = self.max_count and self.max_count() or self.cap, 0
+            local by_price = self.sort_by and self.sort_by() == "Price"
+            if limit > self.cap then limit = self.cap end
+            for i = 1, limit > 0 and #entries or 0 do
                 local entry, part = entries[i], entries[i].part
                 if part.Parent then
                     local pos = part.Position
-                    if (pos - cam_pos).Magnitude <= max_dist then
+                    local dist = (pos - cam_pos).Magnitude
+                    if dist <= max_dist then
                         local screen, on = WorldToScreen(pos)
-                        if on then
-                            local slot = shown + 1
-                            local texts, colors = self.texts[slot], self.colors[slot]
-                            local widths, heights = self.widths[slot], self.heights[slot]
-                            local total_w, total_h, count = 0, 0, 0
-                            for tag = 1, #self.defs do
-                                local def = self.defs[tag]
-                                local enabled = not def.show or def.show()
-                                local text = enabled and def.text(entry) or nil
-                                texts[tag] = text
-                                if text then
-                                    local w, h = vis.measure_badge(text, self.size, true)
-                                    widths[tag], heights[tag] = w, h
-                                    local color = def.color
-                                    if type(color) == "function" then color = color(entry) end
-                                    colors[tag] = color
-                                    count = count + 1
-                                    if self.layout == "horizontal" then
-                                        total_w = total_w + w + (count > 1 and self.gap or 0)
-                                        total_h = math.max(total_h, h)
-                                    else
-                                        total_w = math.max(total_w, w)
-                                        total_h = total_h + h + (count > 1 and self.gap or 0)
-                                    end
-                                end
-                            end
-                            if count > 0 then
-                                local sx, sy = screen.X - total_w * 0.5 + self.offset_x, screen.Y + self.offset_y
-                                if self.anchor == "top" then sy = screen.Y - total_h - self.offset_y end
-                                if self.anchor == "left" then sx, sy = screen.X - total_w - self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
-                                if self.anchor == "right" then sx, sy = screen.X + self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
-                                local x, y = sx, sy
-                                for tag = 1, #self.defs do
-                                    local text = texts[tag]
-                                    if text then
-                                        local bx, by = x, y
-                                        if self.layout == "horizontal" then
-                                            by = sy + (total_h - heights[tag]) * 0.5
-                                        else
-                                            bx = sx + (total_w - widths[tag]) * 0.5
-                                        end
-                                        vis.draw_badge(self.pools[tag][slot], bx, by, text, colors[tag], self.size, self.icons[tag])
-                                        if self.layout == "horizontal" then x = x + widths[tag] + self.gap else y = y + heights[tag] + self.gap end
-                                    else
-                                        vis.hide_badge(self.pools[tag][slot])
-                                    end
-                                end
-                                shown = slot
+                        if on and limit > 0 then
+                            self.screens[i] = screen
+                            count = rank_target(self.indices, self.scores, self.distances, count, limit, i, by_price and entry.value or 0, dist, by_price)
+                        end
+                    end
+                end
+            end
+            for rank = 1, count do
+                local index = self.indices[rank]
+                local entry, screen = entries[index], self.screens[index]
+                if entry.part.Parent then
+                    local slot = shown + 1
+                    local texts, colors = self.texts[slot], self.colors[slot]
+                    local widths, heights = self.widths[slot], self.heights[slot]
+                    local total_w, total_h, count = 0, 0, 0
+                    for tag = 1, #self.defs do
+                        local def = self.defs[tag]
+                        local enabled = not def.show or def.show()
+                        local text = enabled and def.text(entry) or nil
+                        texts[tag] = text
+                        if text then
+                            local w, h = vis.measure_badge(text, self.size, true)
+                            widths[tag], heights[tag] = w, h
+                            local color = def.color
+                            if type(color) == "function" then color = color(entry) end
+                            colors[tag] = color
+                            count = count + 1
+                            if self.layout == "horizontal" then
+                                total_w = total_w + w + (count > 1 and self.gap or 0)
+                                total_h = math.max(total_h, h)
                             else
-                                for tag = 1, #self.defs do vis.hide_badge(self.pools[tag][slot]) end
+                                total_w = math.max(total_w, w)
+                                total_h = total_h + h + (count > 1 and self.gap or 0)
                             end
                         end
+                    end
+                    if count > 0 then
+                        local sx, sy = screen.X - total_w * 0.5 + self.offset_x, screen.Y + self.offset_y
+                        if self.anchor == "top" then sy = screen.Y - total_h - self.offset_y end
+                        if self.anchor == "left" then sx, sy = screen.X - total_w - self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
+                        if self.anchor == "right" then sx, sy = screen.X + self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
+                        local x, y = sx, sy
+                        for tag = 1, #self.defs do
+                            local text = texts[tag]
+                            if text then
+                                local bx, by = x, y
+                                if self.layout == "horizontal" then
+                                    by = sy + (total_h - heights[tag]) * 0.5
+                                else
+                                    bx = sx + (total_w - widths[tag]) * 0.5
+                                end
+                                vis.draw_badge(self.pools[tag][slot], bx, by, text, colors[tag], self.size, self.icons[tag])
+                                if self.layout == "horizontal" then x = x + widths[tag] + self.gap else y = y + heights[tag] + self.gap end
+                            else
+                                vis.hide_badge(self.pools[tag][slot])
+                            end
+                        end
+                        shown = slot
+                    else
+                        for tag = 1, #self.defs do vis.hide_badge(self.pools[tag][slot]) end
                     end
                 end
             end
@@ -484,6 +513,8 @@ function vis.manager()
             group.w_parts, group.w_hums = {}, nil
             group.top_text, group.top_col, group.bot_text, group.bot_col = {}, {}, {}, {}
             group.w_top_text, group.w_top_col, group.w_bot_text, group.w_bot_col = {}, {}, {}, {}
+            group.values, group.w_values = {}, {}
+            group.indices, group.scores, group.distances, group.screens = {}, {}, {}, {}
             group.count, group.w_count, group.used = 0, 0, 0
             group.dirty = false
         end
@@ -1064,8 +1095,16 @@ function vis.group(opts)
         w_top_col = table.create(cap),
         w_bot_text = table.create(cap),
         w_bot_col = table.create(cap),
+        values = table.create(cap),
+        w_values = table.create(cap),
+        indices = table.create(cap),
+        scores = table.create(cap),
+        distances = table.create(cap),
+        screens = table.create(cap),
         active = opts.active,
         max_dist = opts.max_dist,
+        max_count = opts.max_count,
+        sort_by = opts.sort_by,
         show_dist = opts.show_dist,
         show_health = opts.show_health,
         hp_ic = hp_ic,
@@ -1079,9 +1118,8 @@ function vis.clear(g)
     g.w_count = 0
 end
 
-function vis.push(g, part, top_text, top_col, bot_text, bot_col, hum)
+function vis.push(g, part, top_text, top_col, bot_text, bot_col, hum, value)
     local n = g.w_count + 1
-    if n > g.cap then return end
     g.w_count = n
     g.w_parts[n] = part
     if g.w_hums then g.w_hums[n] = hum end
@@ -1089,6 +1127,7 @@ function vis.push(g, part, top_text, top_col, bot_text, bot_col, hum)
     g.w_top_col[n] = to_col(top_col)
     g.w_bot_text[n] = bot_text
     g.w_bot_col[n] = to_col(bot_col)
+    g.w_values[n] = value
 end
 
 function vis.commit(g)
@@ -1098,6 +1137,7 @@ function vis.commit(g)
     g.top_col, g.w_top_col = g.w_top_col, g.top_col
     g.bot_text, g.w_bot_text = g.w_bot_text, g.bot_text
     g.bot_col, g.w_bot_col = g.w_bot_col, g.bot_col
+    g.values, g.w_values = g.w_values, g.values
     g.count = g.w_count
 end
 
@@ -1223,17 +1263,36 @@ function vis.render(cam_pos)
         else
             g.dirty = true
             local max_d = g.max_dist and g.max_dist() or 2000
-            local idx = 0
-            local pool = g.pool
-
-            for i = 1, g.count do
+            local limit = g.max_count and g.max_count() or g.cap
+            local sort_by = g.sort_by and g.sort_by() or "Distance"
+            local by_price, count = sort_by == "Price", 0
+            if limit > g.cap then limit = g.cap end
+            for i = 1, limit > 0 and g.count or 0 do
                 local part = g.parts[i]
                 if part and part.Parent then
                     local pos = part.Position
                     local dist = (pos - cam_pos).Magnitude
                     if dist <= max_d then
-                        local sc, on = WorldToScreen(pos)
+                        local screen, on = WorldToScreen(pos)
                         if on then
+                            g.screens[i] = screen
+                            count = rank_target(g.indices, g.scores, g.distances, count, limit, i, by_price and g.values[i] or 0, dist, by_price)
+                        end
+                    end
+                end
+            end
+            local idx = 0
+            local pool = g.pool
+
+            for rank = 1, count do
+                local i = g.indices[rank]
+                local part = g.parts[i]
+                if part and part.Parent then
+                    local pos = part.Position
+                    local dist = (pos - cam_pos).Magnitude
+                    if dist <= max_d then
+                        local sc = g.screens[i]
+                        if sc then
                             idx = idx + 1
                             local s = pool[idx]
                             local tt = g.top_text[i]
