@@ -9,11 +9,13 @@ local function fetch_json(url)
 end
 
 local function load_offsets()
-    local data = fetch_json("https://offsets.imtheo.lol/offsets.json")
-    assert(data and data.Offsets, "offsets unavailable for current Roblox version!")
-    local v = data["Roblox Version"]
-    local tdata = v and fetch_json("https://offsets.imtheo.lol/" .. v .. "/types.json")
-    return data.Offsets, (tdata and tdata.Types) or {}, v or "current"
+    local v = getrbxversion()
+    local root = "https://heliynn.github.io/" .. v .. "/"
+    local data = fetch_json(root .. "offsets.json")
+    local tdata = fetch_json(root .. "Types.json")
+    assert(data and data["Roblox Version"] == v and data.Offsets, "offsets unavailable for current Roblox version!")
+    assert(tdata and tdata["Roblox Version"] == v and tdata.Types, "offset types unavailable for current Roblox version!")
+    return data.Offsets, tdata.Types, v
 end
 
 local offs, types, ver = load_offsets()
@@ -37,6 +39,20 @@ end
 
 function mem.int(addr, off)
     return memory_read("int", addr + off)
+end
+
+function mem.uint(addr, off)
+    local value = mem.int(addr, off)
+    return value < 0 and value + 4294967296 or value
+end
+
+function mem.short(addr, off)
+    local value = memory_read("byte", addr + off) + memory_read("byte", addr + off + 1) * 256
+    return value > 32767 and value - 65536 or value
+end
+
+function mem.ushort(addr, off)
+    return memory_read("byte", addr + off) + memory_read("byte", addr + off + 1) * 256
 end
 
 function mem.w_ptr(addr, off, val)
@@ -127,6 +143,16 @@ function mem.w_int(addr, off, val)
     memory_write("int", addr + off, val)
 end
 
+function mem.w_uint(addr, off, val)
+    memory_write("int", addr + off, val > 2147483647 and val - 4294967296 or val)
+end
+
+function mem.w_short(addr, off, val)
+    val = val % 65536
+    memory_write("byte", addr + off, val % 256)
+    memory_write("byte", addr + off + 1, math.floor(val / 256))
+end
+
 function mem.w_byte(addr, off, val)
     memory_write("byte", addr + off, val)
 end
@@ -182,8 +208,10 @@ local readers = {
     ["float"] = mem.float,
     ["double"] = mem.double,
     ["int"] = mem.int,
-    ["short"] = mem.int,
-    ["unsigned short"] = mem.int,
+    ["unsigned int"] = mem.uint,
+    ["short"] = mem.short,
+    ["unsigned short"] = mem.ushort,
+    ["uint16_t"] = mem.ushort,
     ["BYTE"] = mem.byte,
     ["unsigned char"] = mem.byte,
     ["bool"] = mem.bool,
@@ -202,8 +230,10 @@ local writers = {
     ["float"] = mem.w_float,
     ["double"] = mem.w_double,
     ["int"] = mem.w_int,
-    ["short"] = mem.w_int,
-    ["unsigned short"] = mem.w_int,
+    ["unsigned int"] = mem.w_uint,
+    ["short"] = mem.w_short,
+    ["unsigned short"] = mem.w_short,
+    ["uint16_t"] = mem.w_short,
     ["BYTE"] = mem.w_byte,
     ["unsigned char"] = mem.w_byte,
     ["bool"] = mem.w_bool,
