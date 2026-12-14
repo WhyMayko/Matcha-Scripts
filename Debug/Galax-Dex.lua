@@ -14,47 +14,14 @@ local Mouse = LocalPlayer:GetMouse()
 
 local HttpService = game:GetService("HttpService")
 
-local function fetchJSON(url)
-    local ok, raw = pcall(function() return game:HttpGet(url) end)
-    if not ok then return nil end
-    local decodeOk, data = pcall(function() return HttpService:JSONDecode(raw) end)
-    if decodeOk and data and data.Offsets then return data end
-    return nil
-end
-
 local function load_offsets()
-    if _G.GalaxOffsets then
-        return _G.GalaxOffsets
-    end
-
-    local urls = {
-        "https://offsets.imtheo.lol/Offsets.json",
-        "https://offsets.femboythighs.org/Offsets.json",
-        "https://raw.githubusercontent.com/WhyMayko/Matcha-Scripts/refs/heads/main/Offsets/Offsets.json",
-    }
-    local data
-    for _, url in ipairs(urls) do
-        data = fetchJSON(url)
-        if data then break end
-    end
-
-    if not data or not data.Offsets then
-        error("Galax Hub: Offsets load failed!")
-        return nil
-    end
-
-    local offsets = data.Offsets
-
-    if offsets.Humanoid and offsets.Humanoid.Sit then
-        offsets.Humanoid.Sit = offsets.Humanoid.Sit + 1
-    end
-
-    _G.GalaxOffsets = offsets
-    return offsets
+    local version = getrbxversion()
+    local data = HttpService:JSONDecode(game:HttpGet("https://heliynn.github.io/" .. version .. "/offsets.json"))
+    assert(data["Roblox Version"] == version and data.Offsets, "offsets unavailable for current Roblox version!")
+    return data.Offsets
 end
 
 local Offsets = load_offsets()
-if not Offsets then return end
 
 local OffsetTables = {
     Player = Offsets.Player or {},
