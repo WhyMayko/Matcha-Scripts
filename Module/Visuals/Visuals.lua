@@ -333,7 +333,7 @@ local function rank_target(indices, scores, distances, count, limit, index, scor
 end
 
 function vis.manager()
-    local manager = { badges = {}, groups = {}, layers = {}, active = true, closed = false }
+    local manager = { badges = {}, sections = {}, groups = {}, layers = {}, active = true, closed = false }
     local function make_pool(count, size, with_icon)
         local badges = table.create(count)
         for i = 1, count do
@@ -367,6 +367,7 @@ function vis.manager()
         local gap = opts.gap or tag_defaults.gap
         local layout, anchor = opts.layout or tag_defaults.layout, opts.anchor or tag_defaults.anchor
         local offset_x, offset_y = opts.offset_x or tag_defaults.offset_x, opts.offset_y or tag_defaults.offset_y
+        local block_offset_y = opts.block_offset_y or 6
         local max_dist = opts.max_dist or tag_defaults.max_dist
         assert(type(cap) == "number" and cap % 1 == 0 and cap > 0 and type(size) == "number" and size > 0, "tag layer needs a positive cap and size!")
         assert(type(gap) == "number" and type(offset_x) == "number" and type(offset_y) == "number", "tag layer needs numeric spacing and offsets!")
@@ -380,11 +381,14 @@ function vis.manager()
             anchor = anchor,
             offset_x = offset_x,
             offset_y = offset_y,
+            block_offset_y = block_offset_y,
             active = opts.active,
             max_dist = max_dist,
             entries = opts.entries,
             defs = opts.tags,
             pools = table.create(#opts.tags),
+            sections = table.create(#opts.tags),
+            block_items = table.create(#opts.tags),
             icons = table.create(#opts.tags),
             shown = 0,
             texts = table.create(cap),
@@ -409,12 +413,26 @@ function vis.manager()
             assert(type(def.text) == "function", "each tag needs a text callback!")
             assert(def.icon == nil or type(def.icon) == "string", "tag icons must be emoji names or image URLs!")
             assert(def.color ~= nil, "each tag needs a color!")
-            layer.pools[i] = make_pool(layer.cap, layer.size, def.icon ~= nil)
             layer.icons[i] = def.icon and icon_data(def.icon) or nil
+            if def.block then
+                layer.sections[i], layer.block_items[i] = table.create(layer.cap), table.create(layer.cap)
+                for slot = 1, layer.cap do
+                    local section = vis.make_section(1, def.size or layer.size, def.align or "center")
+                    layer.sections[i][slot] = section
+                    layer.block_items[i][slot] = { { text = "", color = col_text } }
+                    manager.sections[#manager.sections + 1] = section
+                end
+            else
+                layer.pools[i] = make_pool(layer.cap, layer.size, layer.icons[i] ~= nil)
+                for slot = 1, layer.cap do manager.badges[#manager.badges + 1] = layer.pools[i][slot] end
+            end
         end
         function layer:hide()
             for slot = 1, self.shown do
-                for tag = 1, #self.defs do vis.hide_badge(self.pools[tag][slot]) end
+                for tag = 1, #self.defs do
+                    if self.defs[tag].block then vis.hide_section(self.sections[tag][slot])
+                    else vis.hide_badge(self.pools[tag][slot]) end
+                end
             end
             self.shown = 0
         end
@@ -446,57 +464,78 @@ function vis.manager()
                     local slot = shown + 1
                     local texts, colors = self.texts[slot], self.colors[slot]
                     local widths, heights = self.widths[slot], self.heights[slot]
-                    local total_w, total_h, count = 0, 0, 0
+                    local total_w, total_h, badge_count, block_count = 0, 0, 0, 0
                     for tag = 1, #self.defs do
                         local def = self.defs[tag]
                         local enabled = not def.show or def.show()
                         local text = enabled and def.text(entry) or nil
                         texts[tag] = text
                         if text then
-                            local w, h = vis.measure_badge(text, self.size, self.icons[tag] ~= nil)
-                            widths[tag], heights[tag] = w, h
                             local color = def.color
                             if type(color) == "function" then color = color(entry) end
                             colors[tag] = color
-                            count = count + 1
-                            if self.layout == "horizontal" then
-                                total_w = total_w + w + (count > 1 and self.gap or 0)
-                                total_h = math.max(total_h, h)
+                            if def.block then
+                                block_count = block_count + 1
                             else
-                                total_w = math.max(total_w, w)
-                                total_h = total_h + h + (count > 1 and self.gap or 0)
+                                local w, h = vis.measure_badge(text, self.size, self.icons[tag] ~= nil)
+                                widths[tag], heights[tag] = w, h
+                                badge_count = badge_count + 1
+                                if self.layout == "horizontal" then
+                                    total_w = total_w + w + (badge_count > 1 and self.gap or 0)
+                                    total_h = math.max(total_h, h)
+                                else
+                                    total_w = math.max(total_w, w)
+                                    total_h = total_h + h + (badge_count > 1 and self.gap or 0)
+                                end
                             end
                         end
                     end
-                    if count > 0 then
+                    if badge_count + block_count > 0 then
                         local sx, sy = screen.X - total_w * 0.5 + self.offset_x, screen.Y + self.offset_y
                         if self.anchor == "top" then sy = screen.Y - total_h - self.offset_y end
                         if self.anchor == "left" then sx, sy = screen.X - total_w - self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
                         if self.anchor == "right" then sx, sy = screen.X + self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
-                        local x, y = sx, sy
+                        local x, y, block_index = sx, sy, 0
                         for tag = 1, #self.defs do
+                            local def = self.defs[tag]
                             local text = texts[tag]
                             if text then
-                                local bx, by = x, y
-                                if self.layout == "horizontal" then
-                                    by = sy + (total_h - heights[tag]) * 0.5
+                                if def.block then
+                                    block_index = block_index + 1
+                                    local section, items = self.sections[tag][slot], self.block_items[tag][slot]
+                                    items[1].text, items[1].color = text, colors[tag]
+                                    local width = vis.measure(text, section.size) + 16
+                                    vis.draw_section(section, screen.X - width * 0.5, screen.Y + self.block_offset_y + (block_index - 1) * 30, items)
                                 else
-                                    bx = sx + (total_w - widths[tag]) * 0.5
+                                    local bx, by = x, y
+                                    if self.layout == "horizontal" then
+                                        by = sy + (total_h - heights[tag]) * 0.5
+                                    else
+                                        bx = sx + (total_w - widths[tag]) * 0.5
+                                    end
+                                    vis.draw_badge(self.pools[tag][slot], bx, by, text, colors[tag], self.size, self.icons[tag])
+                                    if self.layout == "horizontal" then x = x + widths[tag] + self.gap else y = y + heights[tag] + self.gap end
                                 end
-                                vis.draw_badge(self.pools[tag][slot], bx, by, text, colors[tag], self.size, self.icons[tag])
-                                if self.layout == "horizontal" then x = x + widths[tag] + self.gap else y = y + heights[tag] + self.gap end
+                            elseif def.block then
+                                vis.hide_section(self.sections[tag][slot])
                             else
                                 vis.hide_badge(self.pools[tag][slot])
                             end
                         end
                         shown = slot
                     else
-                        for tag = 1, #self.defs do vis.hide_badge(self.pools[tag][slot]) end
+                        for tag = 1, #self.defs do
+                            if self.defs[tag].block then vis.hide_section(self.sections[tag][slot])
+                            else vis.hide_badge(self.pools[tag][slot]) end
+                        end
                     end
                 end
             end
             for slot = shown + 1, self.shown do
-                for tag = 1, #self.defs do vis.hide_badge(self.pools[tag][slot]) end
+                for tag = 1, #self.defs do
+                    if self.defs[tag].block then vis.hide_section(self.sections[tag][slot])
+                    else vis.hide_badge(self.pools[tag][slot]) end
+                end
             end
             self.shown = shown
         end
@@ -507,6 +546,7 @@ function vis.manager()
     function manager:hide()
         self.active = false
         for i = 1, #self.badges do vis.hide_badge(self.badges[i]) end
+        for i = 1, #self.sections do vis.hide_section(self.sections[i]) end
     end
     function manager:pool(count, size, with_icon)
         assert(not self.closed, "visual manager is unloaded!")
@@ -521,6 +561,7 @@ function vis.manager()
         if self.closed then return end
         self.active = false
         for i = 1, #self.badges do vis.remove_badge(self.badges[i]) end
+        for i = 1, #self.sections do vis.remove_section(self.sections[i]) end
         for i = 1, #self.groups do
             local group = self.groups[i]
             for j = #groups, 1, -1 do
@@ -538,7 +579,7 @@ function vis.manager()
         for i = #managers, 1, -1 do
             if managers[i] == self then table.remove(managers, i); break end
         end
-        self.badges, self.groups, self.layers, self.closed = {}, {}, {}, true
+        self.badges, self.sections, self.groups, self.layers, self.closed = {}, {}, {}, {}, true
         stop_render()
     end
     managers[#managers + 1] = manager
@@ -798,10 +839,10 @@ function vis.remove_section(sec)
     sec.bg:Remove()
     sec.bd:Remove()
     for i = 1, sec.max_rows do
-        local r = sec.rows[i]
-        r.ibg:Remove()
-        r.img:Remove()
-        r.tx:Remove()
+        local row = sec.rows[i]
+        row.ibg:Remove()
+        row.img:Remove()
+        row.tx:Remove()
     end
 end
 
@@ -1191,6 +1232,7 @@ end
 hide_all = function()
     for _, manager in ipairs(managers) do
         for i = 1, #manager.badges do vis.hide_badge(manager.badges[i]) end
+        for i = 1, #manager.sections do vis.hide_section(manager.sections[i]) end
         for i = 1, #manager.layers do manager.layers[i]:hide() end
     end
     for _, group in ipairs(groups) do hide_group(group) end
