@@ -15,8 +15,23 @@ local function load_offsets()
     local tdata = fetch_json(root .. "Types.json")
     assert(data and data["Roblox Version"] == v and data.Offsets, "offsets unavailable for current Roblox version!")
     assert(tdata and tdata["Roblox Version"] == v and tdata.Types, "offset types unavailable for current Roblox version!")
-    local parent_offset = data.Offsets.Instance and data.Offsets.Instance.Parent
-    assert(parent_offset and parent_offset > 0, "required Instance.Parent offset is invalid!")
+    local required = {
+        Instance = { "Parent" },
+        GuiObject = { "Visible", "ScreenGui_Enabled", "Rotation", "Text", "BackgroundColor3" },
+        BasePart = { "Color3", "Transparency", "Primitive" },
+        Primitive = { "Position", "Rotation" },
+        Animator = { "ActiveAnimations" },
+        AnimationTrack = { "Animation", "TimePosition" },
+        Misc = { "AnimationId" },
+    }
+    for category, fields in pairs(required) do
+        local values = data.Offsets[category]
+        assert(type(values) == "table", "required offset category is missing: " .. category .. "!")
+        for i = 1, #fields do
+            local field = fields[i]
+            assert(type(values[field]) == "number" and values[field] >= 0, "required offset is invalid: " .. category .. "." .. field .. "!")
+        end
+    end
     return data.Offsets, tdata.Types, v
 end
 
@@ -24,7 +39,7 @@ local offs, types, ver = load_offsets()
 local mem = { offsets = offs, types = types, version = ver }
 
 function mem.base()
-    return getbase and getbase() or 0
+    return getbase()
 end
 
 function mem.ptr(addr, off)
@@ -207,6 +222,8 @@ end
 
 local readers = {
     ["unsigned __int64"] = mem.ptr,
+    ["pointer"] = mem.ptr,
+    ["uintptr_t"] = mem.ptr,
     ["float"] = mem.float,
     ["double"] = mem.double,
     ["int"] = mem.int,
@@ -215,6 +232,7 @@ local readers = {
     ["unsigned short"] = mem.ushort,
     ["uint16_t"] = mem.ushort,
     ["BYTE"] = mem.byte,
+    ["byte"] = mem.byte,
     ["unsigned char"] = mem.byte,
     ["bool"] = mem.bool,
     ["string"] = mem.str,
@@ -229,6 +247,8 @@ local readers = {
 
 local writers = {
     ["unsigned __int64"] = mem.w_ptr,
+    ["pointer"] = mem.w_ptr,
+    ["uintptr_t"] = mem.w_ptr,
     ["float"] = mem.w_float,
     ["double"] = mem.w_double,
     ["int"] = mem.w_int,
@@ -237,6 +257,7 @@ local writers = {
     ["unsigned short"] = mem.w_short,
     ["uint16_t"] = mem.w_short,
     ["BYTE"] = mem.w_byte,
+    ["byte"] = mem.w_byte,
     ["unsigned char"] = mem.w_byte,
     ["bool"] = mem.w_bool,
     ["Vector2"] = mem.w_vec2,
@@ -355,6 +376,7 @@ function mem.animations(animator, whitelist)
         end
         cur = memory_read("uintptr_t", cur)
     end
+    assert(cur == head, "animation list traversal did not reach its sentinel within 64 entries!")
     return res
 end
 

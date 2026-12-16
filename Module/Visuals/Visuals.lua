@@ -18,11 +18,15 @@ local circles = {}
 local managers = {}
 local image_cache = {}
 local render_connection
+local render_active = false
+local hide_all
+local unloaded = false
 
 local function stop_render()
-    if #managers == 0 and render_connection then
+    if #managers == 0 and #groups == 0 and #targets == 0 and #circles == 0 and render_connection then
         render_connection:Disconnect()
         render_connection = nil
+        render_active = false
     end
 end
 
@@ -39,14 +43,27 @@ local function start_render()
             end
             if active then break end
         end
-        if not active then return end
-        local camera = workspace.CurrentCamera
-        if not camera then
-            for _, manager in ipairs(managers) do
-                for i = 1, #manager.badges do vis.hide_badge(manager.badges[i]) end
-            end
+        if not active then
+            for _, group in ipairs(groups) do if group.active() then active = true; break end end
+        end
+        if not active then
+            for _, target in ipairs(targets) do if not target.active or target.active() then active = true; break end end
+        end
+        if not active then
+            for _, circle in ipairs(circles) do if not circle.active or circle.active() then active = true; break end end
+        end
+        if not active then
+            if render_active and hide_all then hide_all() end
+            render_active = false
             return
         end
+        local camera = workspace.CurrentCamera
+        if not camera then
+            if hide_all then hide_all() end
+            render_active = false
+            return
+        end
+        render_active = true
         local cam_pos = camera.CFrame.Position
         vis.render(cam_pos)
         for _, manager in ipairs(managers) do
@@ -1058,8 +1075,10 @@ local function hide_target(t)
 end
 
 function vis.group(opts)
+    assert(type(opts) == "table" and type(opts.active) == "function", "visual group needs an active callback!")
     local cap = opts.cap or 32
     local size = opts.font_size or 13
+    assert(type(cap) == "number" and cap % 1 == 0 and cap > 0, "visual group capacity must be a positive integer!")
     local has_hp = opts.show_health ~= nil
     local has_dist = opts.show_dist ~= nil
     local use_hp_ic = has_hp and opts.icon_health ~= false
@@ -1120,6 +1139,7 @@ end
 
 function vis.push(g, part, top_text, top_col, bot_text, bot_col, hum, value)
     local n = g.w_count + 1
+    assert(n <= g.cap, "visual group capacity exceeded!")
     g.w_count = n
     g.w_parts[n] = part
     if g.w_hums then g.w_hums[n] = hum end
@@ -1131,6 +1151,7 @@ function vis.push(g, part, top_text, top_col, bot_text, bot_col, hum, value)
 end
 
 function vis.commit(g)
+    local old_count = g.count
     g.parts, g.w_parts = g.w_parts, g.parts
     if g.hums then g.hums, g.w_hums = g.w_hums, g.hums end
     g.top_text, g.w_top_text = g.w_top_text, g.top_text
@@ -1139,6 +1160,12 @@ function vis.commit(g)
     g.bot_col, g.w_bot_col = g.w_bot_col, g.bot_col
     g.values, g.w_values = g.w_values, g.values
     g.count = g.w_count
+    for i = 1, old_count do
+        g.w_parts[i], g.w_top_text[i], g.w_top_col[i] = nil, nil, nil
+        g.w_bot_text[i], g.w_bot_col[i], g.w_values[i] = nil, nil, nil
+        if g.w_hums then g.w_hums[i] = nil end
+    end
+    g.w_count = 0
 end
 
 local function hide_group(g)
@@ -1153,12 +1180,29 @@ local function hide_group(g)
     g.dirty = false
 end
 
+hide_all = function()
+    for _, manager in ipairs(managers) do
+        for i = 1, #manager.badges do vis.hide_badge(manager.badges[i]) end
+        for i = 1, #manager.layers do manager.layers[i]:hide() end
+    end
+    for _, group in ipairs(groups) do hide_group(group) end
+    for _, target in ipairs(targets) do hide_target(target) end
+    for _, circle in ipairs(circles) do
+        for i = 1, ring_n do circle.lines[i].Visible = false end
+        circle.dirty = false
+    end
+end
+
 function vis.render(cam_pos)
     for ci = 1, #circles do
         local c = circles[ci]
         local on = not c.active or c.active()
         local m = on and (type(c.model) == "function" and c.model() or c.model) or nil
-        local _, _, root = m and m.Parent and vis.bounds(m, c.root, nil) or nil
+        local root
+        if m and m.Parent then
+            local _, _, resolved_root = vis.bounds(m, c.root, nil)
+            root = resolved_root
+        end
         c.root = root
         if not on or not root then
             if c.dirty then
@@ -1344,6 +1388,8 @@ function vis.render(cam_pos)
 end
 
 function vis.unload()
+    if unloaded then return end
+    unloaded = true
     for i = #managers, 1, -1 do managers[i]:unload() end
     for ci = 1, #circles do
         local lines = circles[ci].lines
@@ -1367,6 +1413,7 @@ function vis.unload()
     end
     fov_circle:Remove()
     aim_dot:Remove()
+    circles, targets, groups, image_cache = {}, {}, {}, {}
     stop_render()
 end
 
