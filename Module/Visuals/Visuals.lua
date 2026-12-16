@@ -1045,6 +1045,7 @@ function vis.target(opts)
     local t = {
         model = opts.model,
         active = opts.active,
+        max_dist = opts.max_dist,
         box_mode = box_mode,
         scale_mode = scale_mode,
         static_size = opts.static_size or Vector2.new(64, 108),
@@ -1250,7 +1251,7 @@ function vis.render(cam_pos)
         else
             local cf, sz, root, csz = vis.bounds(m, t.root, t.size)
             t.root, t.size = root, csz
-            if not cf then
+            if not cf or (t.max_dist and (cf.Position - cam_pos).Magnitude > t.max_dist()) then
                 if t.dirty then hide_target(t) end
             else
                 local min_x, min_y, max_x, max_y
