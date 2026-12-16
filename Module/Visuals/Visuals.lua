@@ -407,10 +407,10 @@ function vis.manager()
         for i = 1, #layer.defs do
             local def = layer.defs[i]
             assert(type(def.text) == "function", "each tag needs a text callback!")
-            assert(type(def.icon) == "string", "each tag needs an emoji name or image URL!")
+            assert(def.icon == nil or type(def.icon) == "string", "tag icons must be emoji names or image URLs!")
             assert(def.color ~= nil, "each tag needs a color!")
-            layer.pools[i] = make_pool(layer.cap, layer.size, true)
-            layer.icons[i] = icon_data(def.icon)
+            layer.pools[i] = make_pool(layer.cap, layer.size, def.icon ~= nil)
+            layer.icons[i] = def.icon and icon_data(def.icon) or nil
         end
         function layer:hide()
             for slot = 1, self.shown do
@@ -453,7 +453,7 @@ function vis.manager()
                         local text = enabled and def.text(entry) or nil
                         texts[tag] = text
                         if text then
-                            local w, h = vis.measure_badge(text, self.size, true)
+                            local w, h = vis.measure_badge(text, self.size, self.icons[tag] ~= nil)
                             widths[tag], heights[tag] = w, h
                             local color = def.color
                             if type(color) == "function" then color = color(entry) end
