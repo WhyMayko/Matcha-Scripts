@@ -1004,7 +1004,9 @@ for i = 1, ring_n do
 end
 
 function vis.circle(opts)
-    local col = to_col(opts.color) or col_glass_bd
+    local initial_color = opts.color
+    if type(initial_color) == "function" then initial_color = initial_color() end
+    local col = to_col(initial_color) or col_glass_bd
     local lines = table.create(ring_n)
     for i = 1, ring_n do
         local l = Drawing.new("Line")
@@ -1031,7 +1033,12 @@ end
 
 function vis.target(opts)
     local sec_cfg = opts.section
-    local box_mode = opts.box or (opts.box3d == false and false or "3d")
+    local box_mode
+    if opts.box ~= nil then
+        box_mode = opts.box
+    else
+        box_mode = opts.box3d == false and false or "3d"
+    end
     local scale_mode = opts.scale or (opts.lock and "static" or "auto")
     local tracer_origin = opts.tracer_origin or "bottom"
     assert(tracer_origin == "bottom" or tracer_origin == "center", "tracer_origin must be 'bottom' or 'center'!")
