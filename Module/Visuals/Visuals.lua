@@ -1299,7 +1299,8 @@ function vis.render(cam_pos)
                         vis.draw_pack(t.pack, min_x, min_y, max_x, max_y, t.tags(m))
                     end
                     if t.sec and t.items then
-                        local sx = t.sec_anchor == "left" and (min_x - t.sec_gap) or (max_x + t.sec_gap)
+                        local sx = t.sec_anchor == "left" and (min_x - t.sec_gap)
+                            or t.sec_anchor == "bottom" and min_x or (max_x + t.sec_gap)
                         local sy = t.sec_anchor == "bottom" and (max_y + t.sec_gap) or min_y
                         vis.draw_section(t.sec, sx, sy, t.items(m))
                     end
