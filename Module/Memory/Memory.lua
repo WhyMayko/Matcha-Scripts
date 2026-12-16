@@ -21,7 +21,7 @@ local function load_offsets()
         BasePart = { "Color3", "Transparency", "Primitive" },
         Primitive = { "Position", "Rotation" },
         Animator = { "ActiveAnimations" },
-        AnimationTrack = { "Animation", "TimePosition" },
+        AnimationTrack = { "Animation", "TimePosition", "Speed", "IsPlaying" },
         Misc = { "AnimationId" },
     }
     for category, fields in pairs(required) do
@@ -355,7 +355,7 @@ function mem.lookat(part, target_pos)
     memory_write("float", rot + 32, -fwd.Z)
 end
 
-function mem.animations(animator, whitelist)
+function mem.animation(animator, whitelist)
     local head = memory_read("uintptr_t", animator.Address + offs.Animator.ActiveAnimations)
     local res = {}
     if not head or head == 0 then return res end
@@ -366,17 +366,33 @@ function mem.animations(animator, whitelist)
         guard = guard + 1
         local track = memory_read("uintptr_t", cur + 16)
         if track and track ~= 0 then
+            local playing = memory_read("byte", track + offs.AnimationTrack.IsPlaying) == 1
+            local speed = memory_read("float", track + offs.AnimationTrack.Speed)
             local anim_ptr = memory_read("uintptr_t", track + offs.AnimationTrack.Animation)
             if anim_ptr and anim_ptr ~= 0 then
                 local id = mem.str(anim_ptr, offs.Misc.AnimationId)
                 if id and (not whitelist or whitelist[id]) then
-                    res[id] = memory_read("float", track + offs.AnimationTrack.TimePosition)
+                    res[#res + 1] = {
+                        id = id,
+                        position = memory_read("float", track + offs.AnimationTrack.TimePosition),
+                        speed = speed,
+                        playing = playing,
+                        address = track,
+                    }
                 end
             end
         end
         cur = memory_read("uintptr_t", cur)
     end
     assert(cur == head, "animation list traversal did not reach its sentinel within 64 entries!")
+    return res
+end
+
+function mem.animations(animator, whitelist)
+    local res = {}
+    for _, track in ipairs(mem.animation(animator, whitelist)) do
+        res[track.id] = track.position
+    end
     return res
 end
 
