@@ -1021,24 +1021,84 @@ function vis.fov(enabled, radius, color)
     fov_circle.Visible = true
 end
 
-local cone_drawn, cone_angle, cone_fov, cone_height, cone_color = false, nil, nil, nil, nil
+local function hide_cone()
+    if not cone_config or not cone_config.dirty then return end
+    for i = 1, #cone_config.lines do cone_config.lines[i].Visible = false end
+    cone_config.dirty = false
+end
+
 render_cone = function(camera, active)
-    if not active or not camera then
-        if cone_drawn then vis.fov(false); cone_drawn = false end
-        return
+    local cone = cone_config
+    if not active or not camera then hide_cone(); return end
+    local model = type(cone.model) == "function" and cone.model() or cone.model
+    if not model or not model.Parent then hide_cone(); return end
+    local _, _, root = vis.bounds(model, cone.root, nil)
+    cone.root = root
+    if not root then hide_cone(); return end
+
+    local look = camera.CFrame.LookVector
+    local flat = Vector3.new(look.X, 0, look.Z)
+    local magnitude = flat.Magnitude
+    if magnitude == 0 then hide_cone(); return end
+    flat = flat / magnitude
+    local right = Vector3.new(-flat.Z, 0, flat.X)
+    local origin, radius = root.Position + Vector3.new(0, cone.y_off, 0), cone.radius()
+    local angle = math.rad(cone.angle())
+    local half = angle * 0.5
+    local points, segments = cone.points, cone.segments
+    local center, center_on = WorldToScreen(origin)
+    local col = to_col(cone.color())
+    if col ~= cone.last_color then
+        for i = 1, #cone.lines do cone.lines[i].Color = col end
+        cone.last_color = col
     end
-    local angle, color = cone_config.angle(), cone_config.color()
-    local fov, height = camera.FieldOfView, camera.ViewportSize.Y
-    if cone_drawn and angle == cone_angle and fov == cone_fov and height == cone_height and color == cone_color then return end
-    local radius = height * 0.5 * math.tan(math.rad(angle * 0.5)) / math.tan(math.rad(fov * 0.5))
-    vis.fov(true, radius, color)
-    cone_drawn, cone_angle, cone_fov, cone_height, cone_color = true, angle, fov, height, color
+    for i = 0, segments do
+        local theta = -half + angle * (i / segments)
+        local direction = flat * math.cos(theta) + right * math.sin(theta)
+        local point, on_screen = WorldToScreen(origin + direction * radius)
+        points[i + 1] = on_screen and point or nil
+    end
+    local lines = cone.lines
+    local first = points[1]
+    if center_on and first then
+        lines[1].From, lines[1].To, lines[1].Visible = center, first, true
+    else
+        lines[1].Visible = false
+    end
+    for i = 1, segments do
+        local a, b, line = points[i], points[i + 1], lines[i + 1]
+        if a and b then line.From, line.To, line.Visible = a, b, true else line.Visible = false end
+    end
+    local last = points[segments + 1]
+    local edge = lines[segments + 2]
+    if center_on and last then
+        edge.From, edge.To, edge.Visible = last, center, true
+    else
+        edge.Visible = false
+    end
+    cone.dirty = true
 end
 
 function vis.cone(opts)
-    assert(type(opts) == "table" and type(opts.active) == "function" and type(opts.angle) == "function" and type(opts.color) == "function", "cone needs active, angle and color callbacks!")
+    assert(type(opts) == "table" and type(opts.model) == "function" and type(opts.active) == "function"
+        and type(opts.radius) == "function" and type(opts.angle) == "function" and type(opts.color) == "function",
+        "cone needs model, active, radius, angle and color callbacks!")
     assert(not cone_config, "visual cone is already configured!")
-    cone_config = opts
+    local segments, lines = 16, table.create(18)
+    local initial_color = to_col(opts.color()) or col_glass_bd
+    for i = 1, 18 do
+        local line = Drawing.new("Line")
+        line.Thickness = opts.thickness or 1.5
+        line.Color = initial_color
+        line.ZIndex = 1
+        line.Visible = false
+        lines[i] = line
+    end
+    cone_config = {
+        model = opts.model, active = opts.active, radius = opts.radius, angle = opts.angle,
+        color = opts.color, y_off = opts.y_offset or -2.5, segments = segments,
+        lines = lines, points = table.create(segments + 1), dirty = false, root = nil,
+    }
     start_render()
     return cone_config
 end
@@ -1291,6 +1351,7 @@ hide_all = function()
         for i = 1, ring_n do circle.lines[i].Visible = false end
         circle.dirty = false
     end
+    hide_cone()
 end
 
 function vis.render(cam_pos)
@@ -1512,6 +1573,7 @@ function vis.unload()
             vis.remove_badge(pool[i].bot)
         end
     end
+    if cone_config then for i = 1, #cone_config.lines do cone_config.lines[i]:Remove() end end
     fov_circle:Remove()
     aim_dot:Remove()
     cone_config = nil
