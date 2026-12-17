@@ -382,6 +382,8 @@ function vis.manager()
             offset_x = offset_x,
             offset_y = offset_y,
             block_offset_y = block_offset_y,
+            tag_part = opts.tag_part or function(entry) return entry.part end,
+            block_part = opts.block_part or function(entry) return entry.part end,
             active = opts.active,
             max_dist = max_dist,
             entries = opts.entries,
@@ -410,7 +412,7 @@ function vis.manager()
         end
         for i = 1, #layer.defs do
             local def = layer.defs[i]
-            assert(type(def.text) == "function", "each tag needs a text callback!")
+            assert(def.distance == true or type(def.text) == "function", "each tag needs text or distance data!")
             assert(def.icon == nil or type(def.icon) == "string", "tag icons must be emoji names or image URLs!")
             assert(def.color ~= nil, "each tag needs a color!")
             layer.icons[i] = def.icon and icon_data(def.icon) or nil
@@ -470,7 +472,7 @@ function vis.manager()
                     for tag = 1, #self.defs do
                         local def = self.defs[tag]
                         local enabled = not def.show or def.show()
-                        local text = enabled and def.text(entry) or nil
+                        local text = enabled and (def.distance and (tostring(math.floor(self.distances[index])) .. " studs") or def.text(entry)) or nil
                         texts[tag] = text
                         if text then
                             local color = def.color
@@ -493,10 +495,15 @@ function vis.manager()
                         end
                     end
                     if badge_count + block_count > 0 then
-                        local sx, sy = screen.X - total_w * 0.5 + self.offset_x, screen.Y + self.offset_y
-                        if self.anchor == "top" then sy = screen.Y - total_h - self.offset_y end
-                        if self.anchor == "left" then sx, sy = screen.X - total_w - self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
-                        if self.anchor == "right" then sx, sy = screen.X + self.offset_x, screen.Y - total_h * 0.5 + self.offset_y end
+                        local tag_part, block_part = self.tag_part(entry), self.block_part(entry)
+                        local tag_screen, tag_on = screen, tag_part ~= nil and tag_part.Parent ~= nil
+                        if tag_part and tag_part.Parent then tag_screen, tag_on = WorldToScreen(tag_part.Position) end
+                        local block_screen, block_on = screen, block_part ~= nil and block_part.Parent ~= nil
+                        if block_part and block_part.Parent then block_screen, block_on = WorldToScreen(block_part.Position) end
+                        local sx, sy = tag_screen.X - total_w * 0.5 + self.offset_x, tag_screen.Y + self.offset_y
+                        if self.anchor == "top" then sy = tag_screen.Y - total_h - self.offset_y end
+                        if self.anchor == "left" then sx, sy = tag_screen.X - total_w - self.offset_x, tag_screen.Y - total_h * 0.5 + self.offset_y end
+                        if self.anchor == "right" then sx, sy = tag_screen.X + self.offset_x, tag_screen.Y - total_h * 0.5 + self.offset_y end
                         local x, y, block_index = sx, sy, 0
                         for tag = 1, #self.defs do
                             local def = self.defs[tag]
@@ -507,7 +514,7 @@ function vis.manager()
                                     local section, items = self.sections[tag][slot], self.block_items[tag][slot]
                                     items[1].text, items[1].color = text, colors[tag]
                                     local width = vis.measure(text, section.size) + 16
-                                    vis.draw_section(section, screen.X - width * 0.5, screen.Y + self.block_offset_y + (block_index - 1) * 30, items)
+                                    if block_on then vis.draw_section(section, block_screen.X - width * 0.5, block_screen.Y + self.block_offset_y + (block_index - 1) * 30, items) else vis.hide_section(section) end
                                 else
                                     local bx, by = x, y
                                     if self.layout == "horizontal" then
@@ -515,7 +522,11 @@ function vis.manager()
                                     else
                                         bx = sx + (total_w - widths[tag]) * 0.5
                                     end
-                                    vis.draw_badge(self.pools[tag][slot], bx, by, text, colors[tag], self.size, self.icons[tag])
+                                    if tag_on then
+                                        vis.draw_badge(self.pools[tag][slot], bx, by, text, colors[tag], self.size, self.icons[tag])
+                                    else
+                                        vis.hide_badge(self.pools[tag][slot])
+                                    end
                                     if self.layout == "horizontal" then x = x + widths[tag] + self.gap else y = y + heights[tag] + self.gap end
                                 end
                             elseif def.block then
