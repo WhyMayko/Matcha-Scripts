@@ -382,8 +382,8 @@ function vis.manager()
             offset_x = offset_x,
             offset_y = offset_y,
             block_offset_y = block_offset_y,
-            tag_part = opts.tag_part or function(entry) return entry.part end,
-            block_part = opts.block_part or function(entry) return entry.part end,
+            tag_part = opts.tag_part,
+            block_part = opts.block_part,
             active = opts.active,
             max_dist = max_dist,
             entries = opts.entries,
@@ -495,11 +495,17 @@ function vis.manager()
                         end
                     end
                     if badge_count + block_count > 0 then
-                        local tag_part, block_part = self.tag_part(entry), self.block_part(entry)
-                        local tag_screen, tag_on = screen, tag_part ~= nil and tag_part.Parent ~= nil
-                        if tag_part and tag_part.Parent then tag_screen, tag_on = WorldToScreen(tag_part.Position) end
-                        local block_screen, block_on = screen, block_part ~= nil and block_part.Parent ~= nil
-                        if block_part and block_part.Parent then block_screen, block_on = WorldToScreen(block_part.Position) end
+                        local tag_screen, tag_on, block_screen, block_on = screen, true, screen, true
+                        if self.tag_part then
+                            local tag_part = self.tag_part(entry)
+                            tag_on = tag_part and tag_part.Parent ~= nil
+                            if tag_on then tag_screen, tag_on = WorldToScreen(tag_part.Position) end
+                        end
+                        if self.block_part then
+                            local block_part = self.block_part(entry)
+                            block_on = block_part and block_part.Parent ~= nil
+                            if block_on then block_screen, block_on = WorldToScreen(block_part.Position) end
+                        end
                         local sx, sy = tag_screen.X - total_w * 0.5 + self.offset_x, tag_screen.Y + self.offset_y
                         if self.anchor == "top" then sy = tag_screen.Y - total_h - self.offset_y end
                         if self.anchor == "left" then sx, sy = tag_screen.X - total_w - self.offset_x, tag_screen.Y - total_h * 0.5 + self.offset_y end
