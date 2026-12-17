@@ -444,8 +444,9 @@ function vis.manager()
             local by_price = self.sort_by and self.sort_by() == "Price"
             if limit > self.cap then limit = self.cap end
             for i = 1, limit > 0 and #entries or 0 do
-                local entry, part = entries[i], entries[i].part
-                if part.Parent then
+                local entry = entries[i]
+                local part = entry and entry.part
+                if part and part.Parent then
                     local pos = part.Position
                     local dist = (pos - cam_pos).Magnitude
                     if dist <= max_dist then
@@ -459,8 +460,9 @@ function vis.manager()
             end
             for rank = 1, count do
                 local index = self.indices[rank]
-                local entry, screen = entries[index], self.screens[index]
-                if entry.part.Parent then
+                local entry = entries[index]
+                local part, screen = entry and entry.part, self.screens[index]
+                if part and part.Parent then
                     local slot = shown + 1
                     local texts, colors = self.texts[slot], self.colors[slot]
                     local widths, heights = self.widths[slot], self.heights[slot]
