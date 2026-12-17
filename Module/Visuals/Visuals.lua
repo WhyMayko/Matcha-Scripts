@@ -21,9 +21,10 @@ local render_connection
 local render_active = false
 local hide_all
 local unloaded = false
+local cone_config, render_cone
 
 local function stop_render()
-    if #managers == 0 and #groups == 0 and #targets == 0 and #circles == 0 and render_connection then
+    if #managers == 0 and #groups == 0 and #targets == 0 and #circles == 0 and not cone_config and render_connection then
         render_connection:Disconnect()
         render_connection = nil
         render_active = false
@@ -56,14 +57,18 @@ local function start_render()
         if not active then
             for _, circle in ipairs(circles) do if not circle.active or circle.active() then active = true; break end end
         end
+        local cone_active = cone_config and cone_config.active()
+        if cone_active then active = true end
         if not active then
             if render_active and hide_all then hide_all() end
+            if render_cone then render_cone(nil, false) end
             render_active = false
             return
         end
         local camera = workspace.CurrentCamera
         if not camera then
             if hide_all then hide_all() end
+            if render_cone then render_cone(nil, false) end
             render_active = false
             return
         end
@@ -75,6 +80,7 @@ local function start_render()
                 for _, layer in ipairs(manager.layers) do layer:render(cam_pos) end
             end
         end
+        if render_cone then render_cone(camera, cone_active) end
     end)
 end
 
@@ -1015,6 +1021,28 @@ function vis.fov(enabled, radius, color)
     fov_circle.Visible = true
 end
 
+local cone_drawn, cone_angle, cone_fov, cone_height, cone_color = false, nil, nil, nil, nil
+render_cone = function(camera, active)
+    if not active or not camera then
+        if cone_drawn then vis.fov(false); cone_drawn = false end
+        return
+    end
+    local angle, color = cone_config.angle(), cone_config.color()
+    local fov, height = camera.FieldOfView, camera.ViewportSize.Y
+    if cone_drawn and angle == cone_angle and fov == cone_fov and height == cone_height and color == cone_color then return end
+    local radius = height * 0.5 * math.tan(math.rad(angle * 0.5)) / math.tan(math.rad(fov * 0.5))
+    vis.fov(true, radius, color)
+    cone_drawn, cone_angle, cone_fov, cone_height, cone_color = true, angle, fov, height, color
+end
+
+function vis.cone(opts)
+    assert(type(opts) == "table" and type(opts.active) == "function" and type(opts.angle) == "function" and type(opts.color) == "function", "cone needs active, angle and color callbacks!")
+    assert(not cone_config, "visual cone is already configured!")
+    cone_config = opts
+    start_render()
+    return cone_config
+end
+
 function vis.dot(position, color)
     if not position then
         if dot_visible then aim_dot.Visible = false; dot_visible = false end
@@ -1486,6 +1514,7 @@ function vis.unload()
     end
     fov_circle:Remove()
     aim_dot:Remove()
+    cone_config = nil
     circles, targets, groups, image_cache = {}, {}, {}, {}
     stop_render()
 end
