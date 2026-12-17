@@ -37,7 +37,7 @@ end
 
 local offs, types, ver = load_offsets()
 local mem = { offsets = offs, types = types, version = ver }
-local lookat_deadzone, lookat_cosine
+local lookat_angle, lookat_cosine
 
 function mem.base()
     return getbase()
@@ -332,9 +332,9 @@ function mem.part_trans(part, val)
     return memory_read("float", part.Address + offs.BasePart.Transparency)
 end
 
-function mem.lookat(part, target_pos, deadzone)
-    if deadzone == nil then deadzone = 0 end
-    assert(type(deadzone) == "number" and deadzone >= 0 and deadzone <= 100, "lookat deadzone must be between 0 and 100!")
+function mem.lookat(part, target_pos, deadzone_angle)
+    if deadzone_angle == nil then deadzone_angle = 0 end
+    assert(type(deadzone_angle) == "number" and deadzone_angle >= 0 and deadzone_angle <= 180, "lookat deadzone angle must be between 0 and 180!")
     local prim = memory_read("uintptr_t", part.Address + offs.BasePart.Primitive)
     if not prim or prim == 0 then return false end
 
@@ -343,14 +343,17 @@ function mem.lookat(part, target_pos, deadzone)
     local horizontal = math.sqrt(dx * dx + dz * dz)
     if horizontal == 0 then return false end
     local rot = prim + offs.Primitive.Rotation
-    if deadzone > 0 then
-        if deadzone ~= lookat_deadzone then
-            lookat_deadzone, lookat_cosine = deadzone, math.cos(math.rad(deadzone * 1.8))
+    if deadzone_angle > 0 then
+        if deadzone_angle ~= lookat_angle then
+            lookat_angle = deadzone_angle
+            lookat_cosine = deadzone_angle == 180 and 0 or math.cos(math.rad(deadzone_angle * 0.5))
         end
         local look_x, look_z = -memory_read("float", rot + 24), -memory_read("float", rot + 32)
         local look_length = math.sqrt(look_x * look_x + look_z * look_z)
-        if look_length > 0 and look_x * dx + look_z * dz >= look_length * horizontal * lookat_cosine then
-            return false
+        if look_length > 0 then
+            local dot, boundary = look_x * dx + look_z * dz, look_length * horizontal * lookat_cosine
+            local tolerance = deadzone_angle < 180 and look_length * horizontal * 0.000001 or 0
+            if dot + tolerance >= boundary then return false end
         end
     end
     local fwd = (target_pos - pos).Unit
