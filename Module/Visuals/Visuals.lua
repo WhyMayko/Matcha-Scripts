@@ -475,7 +475,7 @@ function vis.manager()
                     for tag = 1, #self.defs do
                         local def = self.defs[tag]
                         local enabled = not def.show or def.show()
-                        local text = enabled and (def.distance and format_distance(self.distances[index]) or (def.name and entry.name or def.text(entry))) or nil
+                        local text = enabled and (def.distance and format_distance(self.distances[rank]) or (def.name and entry.name or def.text(entry))) or nil
                         texts[tag] = text
                         if text then
                             local color = def.color or col_text
