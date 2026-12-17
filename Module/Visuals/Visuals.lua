@@ -30,6 +30,10 @@ local function stop_render()
     end
 end
 
+local function format_distance(distance)
+    return tostring(math.floor(distance)) .. "m"
+end
+
 local function start_render()
     if render_connection then return end
     render_connection = runservice.RenderStepped:Connect(function()
@@ -412,10 +416,9 @@ function vis.manager()
         end
         for i = 1, #layer.defs do
             local def = layer.defs[i]
-            assert(def.distance == true or type(def.text) == "function", "each tag needs text or distance data!")
+            assert(def.name == true or def.distance == true or type(def.text) == "function", "each tag needs a name, distance or text value!")
             assert(def.icon == nil or type(def.icon) == "string", "tag icons must be emoji names or image URLs!")
-            assert(def.color ~= nil, "each tag needs a color!")
-            layer.icons[i] = def.icon and icon_data(def.icon) or nil
+            layer.icons[i] = def.distance and icon_data(nil, "map_pin") or (def.icon and icon_data(def.icon) or nil)
             if def.block then
                 layer.sections[i], layer.block_items[i] = table.create(layer.cap), table.create(layer.cap)
                 for slot = 1, layer.cap do
@@ -472,10 +475,10 @@ function vis.manager()
                     for tag = 1, #self.defs do
                         local def = self.defs[tag]
                         local enabled = not def.show or def.show()
-                        local text = enabled and (def.distance and (tostring(math.floor(self.distances[index])) .. " studs") or def.text(entry)) or nil
+                        local text = enabled and (def.distance and format_distance(self.distances[index]) or (def.name and entry.name or def.text(entry))) or nil
                         texts[tag] = text
                         if text then
-                            local color = def.color
+                            local color = def.color or col_text
                             if type(color) == "function" then color = color(entry) end
                             colors[tag] = color
                             if def.block then
@@ -1431,7 +1434,7 @@ function vis.render(cam_pos)
                             local bt = g.bot_text[i]
                             local is_dist = false
                             if not bt and g.show_dist and g.show_dist() then
-                                bt = math.floor(dist) .. "m"
+                                bt = format_distance(dist)
                                 is_dist = true
                             end
                             if bt then
