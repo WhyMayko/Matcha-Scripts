@@ -37,6 +37,7 @@ end
 
 local offs, types, ver = load_offsets()
 local mem = { offsets = offs, types = types, version = ver }
+local lookat_deadzone, lookat_cosine
 
 function mem.base()
     return getbase()
@@ -331,19 +332,34 @@ function mem.part_trans(part, val)
     return memory_read("float", part.Address + offs.BasePart.Transparency)
 end
 
-function mem.lookat(part, target_pos)
+function mem.lookat(part, target_pos, deadzone)
+    if deadzone == nil then deadzone = 0 end
+    assert(type(deadzone) == "number" and deadzone >= 0 and deadzone <= 100, "lookat deadzone must be between 0 and 100!")
     local prim = memory_read("uintptr_t", part.Address + offs.BasePart.Primitive)
-    if not prim or prim == 0 then return end
+    if not prim or prim == 0 then return false end
 
     local pos = mem.vec3(prim, offs.Primitive.Position)
+    local dx, dz = target_pos.X - pos.X, target_pos.Z - pos.Z
+    local horizontal = math.sqrt(dx * dx + dz * dz)
+    if horizontal == 0 then return false end
+    local rot = prim + offs.Primitive.Rotation
+    if deadzone > 0 then
+        if deadzone ~= lookat_deadzone then
+            lookat_deadzone, lookat_cosine = deadzone, math.cos(math.rad(deadzone * 1.8))
+        end
+        local look_x, look_z = -memory_read("float", rot + 24), -memory_read("float", rot + 32)
+        local look_length = math.sqrt(look_x * look_x + look_z * look_z)
+        if look_length > 0 and look_x * dx + look_z * dz >= look_length * horizontal * lookat_cosine then
+            return false
+        end
+    end
     local fwd = (target_pos - pos).Unit
-    if fwd.Magnitude == 0 then return end
+    if fwd.Magnitude == 0 then return false end
 
     local right = fwd:Cross(Vector3.new(0, 1, 0))
     right = (right.Magnitude == 0 and Vector3.new(1, 0, 0) or right.Unit)
     local up = right:Cross(fwd).Unit
 
-    local rot = prim + offs.Primitive.Rotation
     memory_write("float", rot + 0, right.X)
     memory_write("float", rot + 4, right.Y)
     memory_write("float", rot + 8, right.Z)
@@ -353,6 +369,7 @@ function mem.lookat(part, target_pos)
     memory_write("float", rot + 24, -fwd.X)
     memory_write("float", rot + 28, -fwd.Y)
     memory_write("float", rot + 32, -fwd.Z)
+    return true
 end
 
 function mem.animation(animator, whitelist)
