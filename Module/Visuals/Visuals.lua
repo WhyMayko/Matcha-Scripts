@@ -1027,6 +1027,18 @@ local function hide_cone()
     cone_config.dirty = false
 end
 
+local function clip_cone_edge(origin, endpoint, center)
+    local point, on_screen = WorldToScreen(endpoint)
+    if on_screen then return point end
+    local low, high, clipped = 0, 1, center
+    for _ = 1, 6 do
+        local mid = (low + high) * 0.5
+        local screen, visible = WorldToScreen(origin + (endpoint - origin) * mid)
+        if visible then low, clipped = mid, screen else high = mid end
+    end
+    return clipped
+end
+
 render_cone = function(camera, active)
     local cone = cone_config
     if not active or not camera then hide_cone(); return end
@@ -1059,7 +1071,7 @@ render_cone = function(camera, active)
         points[i + 1] = on_screen and point or nil
     end
     local lines = cone.lines
-    local first = points[1]
+    local first = points[1] or (center_on and clip_cone_edge(origin, origin + (flat * math.cos(-half) + right * math.sin(-half)) * radius, center))
     if center_on and first then
         lines[1].From, lines[1].To, lines[1].Visible = center, first, true
     else
@@ -1069,13 +1081,9 @@ render_cone = function(camera, active)
         local a, b, line = points[i], points[i + 1], lines[i + 1]
         if a and b then line.From, line.To, line.Visible = a, b, true else line.Visible = false end
     end
-    local last = points[segments + 1]
+    local last = points[segments + 1] or (center_on and clip_cone_edge(origin, origin + (flat * math.cos(half) + right * math.sin(half)) * radius, center))
     local edge = lines[segments + 2]
-    if center_on and last then
-        edge.From, edge.To, edge.Visible = last, center, true
-    else
-        edge.Visible = false
-    end
+    if center_on and last then edge.From, edge.To, edge.Visible = last, center, true else edge.Visible = false end
     cone.dirty = true
 end
 
@@ -1084,9 +1092,10 @@ function vis.cone(opts)
         and type(opts.radius) == "function" and type(opts.angle) == "function" and type(opts.color) == "function",
         "cone needs model, active, radius, angle and color callbacks!")
     assert(not cone_config, "visual cone is already configured!")
-    local segments, lines = 16, table.create(18)
+    local segments = 8
+    local lines = table.create(segments + 2)
     local initial_color = to_col(opts.color()) or col_glass_bd
-    for i = 1, 18 do
+    for i = 1, segments + 2 do
         local line = Drawing.new("Line")
         line.Thickness = opts.thickness or 1.5
         line.Color = initial_color
