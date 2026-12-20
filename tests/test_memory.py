@@ -131,7 +131,7 @@ assert(#memory.animation(animator) == 0)
 """
 
 
-class MemoryLookAtTest(unittest.TestCase):
+class MemoryTest(unittest.TestCase):
     def test_rotation_and_deadzone(self):
         lua = LuaRuntime(unpack_returned_tuples=True)
         lua.execute(FIXTURE)
