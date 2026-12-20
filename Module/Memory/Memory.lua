@@ -348,7 +348,7 @@ function mem.lookat(part, target_pos, deadzone_angle)
             lookat_angle = deadzone_angle
             lookat_cosine = deadzone_angle == 180 and 0 or math.cos(math.rad(deadzone_angle * 0.5))
         end
-        local look_x, look_z = -memory_read("float", rot + 24), -memory_read("float", rot + 32)
+        local look_x, look_z = -memory_read("float", rot + 8), -memory_read("float", rot + 32)
         local look_length = math.sqrt(look_x * look_x + look_z * look_z)
         if look_length > 0 then
             local dot, boundary = look_x * dx + look_z * dz, look_length * horizontal * lookat_cosine
@@ -364,13 +364,13 @@ function mem.lookat(part, target_pos, deadzone_angle)
     local up = right:Cross(fwd).Unit
 
     memory_write("float", rot + 0, right.X)
-    memory_write("float", rot + 4, right.Y)
-    memory_write("float", rot + 8, right.Z)
-    memory_write("float", rot + 12, up.X)
+    memory_write("float", rot + 4, up.X)
+    memory_write("float", rot + 8, -fwd.X)
+    memory_write("float", rot + 12, right.Y)
     memory_write("float", rot + 16, up.Y)
-    memory_write("float", rot + 20, up.Z)
-    memory_write("float", rot + 24, -fwd.X)
-    memory_write("float", rot + 28, -fwd.Y)
+    memory_write("float", rot + 20, -fwd.Y)
+    memory_write("float", rot + 24, right.Z)
+    memory_write("float", rot + 28, up.Z)
     memory_write("float", rot + 32, -fwd.Z)
     return true
 end
