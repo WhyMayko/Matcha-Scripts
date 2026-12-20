@@ -91,10 +91,21 @@ assert(memory.lookat(part, Vector3.new(3+math.sin(inside),4,5-math.cos(inside)),
 local outside = math.rad(7)
 assert(memory.lookat(part, Vector3.new(3+math.sin(outside),4,5-math.cos(outside)), 12) == true)
 reset_fixture()
+local broad_inside = math.rad(89)
+assert(memory.lookat(part, Vector3.new(3+math.sin(broad_inside),4,5-math.cos(broad_inside)), 180) == false)
+local broad_outside = math.rad(91)
+assert(memory.lookat(part, Vector3.new(3+math.sin(broad_outside),4,5-math.cos(broad_outside)), 180) == true)
+reset_fixture()
+local cone_inside = math.rad(44)
+assert(memory.lookat(part, Vector3.new(3+math.sin(cone_inside),4,5-math.cos(cone_inside)), 90) == false)
+local cone_outside = math.rad(46)
+assert(memory.lookat(part, Vector3.new(3+math.sin(cone_outside),4,5-math.cos(cone_outside)), 90) == true)
+reset_fixture()
 assert(memory.lookat(part, Vector3.new(3,9,5), 12) == false and #writes == 0)
 cells[1016] = 0
 assert(memory.lookat(part, Vector3.new(4,4,5), 12) == false and #writes == 0)
 assert(not pcall(memory.lookat, part, Vector3.new(4,4,5), 181))
+assert(not pcall(memory.lookat, part, Vector3.new(4,4,5), -1))
 """
 
 ANIMATION_CHECKS = r"""
