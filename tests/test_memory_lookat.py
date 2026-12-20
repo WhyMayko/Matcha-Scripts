@@ -1,4 +1,4 @@
-"""Run the real Memory.lua look-at helper against an isolated memory fixture.
+"""Run the Memory.lua helpers against an isolated memory fixture.
 
 Requires the optional ``lupa`` package: python -m unittest discover -s tests
 """
@@ -17,8 +17,8 @@ local offsets = {
     GuiObject = { Visible = 0, ScreenGui_Enabled = 0, Rotation = 0, Text = 0, BackgroundColor3 = 0 },
     BasePart = { Color3 = 0, Transparency = 0, Primitive = 16 },
     Primitive = { Position = 100, Rotation = 200 },
-    Animator = { ActiveAnimations = 0 },
-    AnimationTrack = { Animation = 0, TimePosition = 0, Speed = 0, IsPlaying = 0 },
+    Animator = { ActiveAnimations = 16 },
+    AnimationTrack = { Animation = 8, TimePosition = 16, Speed = 20, IsPlaying = 24 },
     Misc = { AnimationId = 0 },
 }
 local http = {}
@@ -97,6 +97,39 @@ assert(memory.lookat(part, Vector3.new(4,4,5), 12) == false and #writes == 0)
 assert(not pcall(memory.lookat, part, Vector3.new(4,4,5), 181))
 """
 
+ANIMATION_CHECKS = r"""
+local memory = _G.Memory
+local animator = { Address = 4000 }
+cells = {
+    [4016] = 5000, [5000] = 5100,
+    [5100] = 5200, [5116] = 6000,
+    [5200] = 5000, [5216] = 6100,
+    [6008] = 7000, [6016] = 0.35, [6020] = 1.25, [6024] = 1,
+    [6108] = 7200, [6116] = 0.8, [6120] = 0.5, [6124] = 0,
+    [7000] = 7100, [7100] = "rbxassetid://101",
+    [7200] = 7300, [7300] = "rbxassetid://202",
+}
+local tracks = memory.animation(animator)
+assert(#tracks == 2 and tracks[1].id == "rbxassetid://101" and tracks[2].id == "rbxassetid://202")
+assert(tracks[1].position == 0.35 and tracks[1].speed == 1.25 and tracks[1].playing and tracks[1].address == 6000)
+assert(tracks[2].position == 0.8 and tracks[2].speed == 0.5 and not tracks[2].playing and tracks[2].address == 6100)
+local filtered = memory.animation(animator, { ["rbxassetid://202"] = true })
+assert(#filtered == 1 and filtered[1].id == "rbxassetid://202")
+local positions = memory.animations(animator, { ["rbxassetid://101"] = true })
+assert(positions["rbxassetid://101"] == 0.35 and positions["rbxassetid://202"] == nil)
+cells[5216] = 0
+assert(#memory.animation(animator) == 1)
+cells[5216], cells[6108] = 6100, 0
+assert(#memory.animation(animator) == 1)
+cells[6108], cells[5200] = 7200, 5200
+local ok, message = pcall(memory.animation, animator)
+assert(not ok and message:find("sentinel", 1, true), "cyclic list was not rejected")
+cells[4016] = 0
+assert(#memory.animation(animator) == 0)
+cells[4016], cells[5000] = 5000, 5000
+assert(#memory.animation(animator) == 0)
+"""
+
 
 class MemoryLookAtTest(unittest.TestCase):
     def test_rotation_and_deadzone(self):
@@ -104,6 +137,12 @@ class MemoryLookAtTest(unittest.TestCase):
         lua.execute(FIXTURE)
         lua.execute((ROOT / "Module/Memory/Memory.lua").read_text(encoding="utf-8"))
         lua.execute(CHECKS)
+
+    def test_animation_tracks_and_whitelist(self):
+        lua = LuaRuntime(unpack_returned_tuples=True)
+        lua.execute(FIXTURE)
+        lua.execute((ROOT / "Module/Memory/Memory.lua").read_text(encoding="utf-8"))
+        lua.execute(ANIMATION_CHECKS)
 
 
 if __name__ == "__main__":
