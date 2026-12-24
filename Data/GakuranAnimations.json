@@ -2919,6 +2919,306 @@
       "name": "4th M1",
       "delay": 0.3315,
       "heavy": false
+    },
+    "94279787059258": {
+      "name": "Savate 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://94279787059258": {
+      "name": "Savate 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "120379129794630": {
+      "name": "Savate 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://120379129794630": {
+      "name": "Savate 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "138344861618456": {
+      "name": "Savate 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://138344861618456": {
+      "name": "Savate 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "90880050593124": {
+      "name": "Savate 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://90880050593124": {
+      "name": "Savate 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "71010390285245": {
+      "name": "Savate M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "rbxassetid://71010390285245": {
+      "name": "Savate M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "74417314120912": {
+      "name": "Sanda 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://74417314120912": {
+      "name": "Sanda 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "94135673610039": {
+      "name": "Sanda 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://94135673610039": {
+      "name": "Sanda 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "108347857436973": {
+      "name": "Sanda 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://108347857436973": {
+      "name": "Sanda 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "114644752571053": {
+      "name": "Sanda 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://114644752571053": {
+      "name": "Sanda 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "77631049095693": {
+      "name": "Sanda M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "rbxassetid://77631049095693": {
+      "name": "Sanda M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "74986463267195": {
+      "name": "Bajiquan 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://74986463267195": {
+      "name": "Bajiquan 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "134201967347102": {
+      "name": "Bajiquan 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://134201967347102": {
+      "name": "Bajiquan 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "115088144954152": {
+      "name": "Bajiquan 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://115088144954152": {
+      "name": "Bajiquan 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "135899219350885": {
+      "name": "Bajiquan 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://135899219350885": {
+      "name": "Bajiquan 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "82317237873537": {
+      "name": "Bajiquan M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "rbxassetid://82317237873537": {
+      "name": "Bajiquan M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "99401220920830": {
+      "name": "JeetKuneDo 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://99401220920830": {
+      "name": "JeetKuneDo 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "131932319635050": {
+      "name": "JeetKuneDo 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://131932319635050": {
+      "name": "JeetKuneDo 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "73462278472605": {
+      "name": "JeetKuneDo 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://73462278472605": {
+      "name": "JeetKuneDo 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "120833626355658": {
+      "name": "JeetKuneDo 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://120833626355658": {
+      "name": "JeetKuneDo 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "111338110567801": {
+      "name": "JeetKuneDo M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "rbxassetid://111338110567801": {
+      "name": "JeetKuneDo M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "91904955388896": {
+      "name": "SaiyanGod 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://91904955388896": {
+      "name": "SaiyanGod 1st M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "99517847962402": {
+      "name": "SaiyanGod 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://99517847962402": {
+      "name": "SaiyanGod 2nd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "117601578615127": {
+      "name": "SaiyanGod 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://117601578615127": {
+      "name": "SaiyanGod 3rd M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "112197776931233": {
+      "name": "SaiyanGod 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "rbxassetid://112197776931233": {
+      "name": "SaiyanGod 4th M1",
+      "delay": 0.35,
+      "heavy": false
+    },
+    "93493780274258": {
+      "name": "SaiyanGod M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "rbxassetid://93493780274258": {
+      "name": "SaiyanGod M2",
+      "delay": 0.45,
+      "heavy": true
+    },
+    "106243816164832": {
+      "name": "Judo Rework 1st M1",
+      "delay": 0.55,
+      "heavy": false
+    },
+    "rbxassetid://106243816164832": {
+      "name": "Judo Rework 1st M1",
+      "delay": 0.55,
+      "heavy": false
+    },
+    "115619549387590": {
+      "name": "Judo Rework 2nd M1",
+      "delay": 0.75,
+      "heavy": false
+    },
+    "rbxassetid://115619549387590": {
+      "name": "Judo Rework 2nd M1",
+      "delay": 0.75,
+      "heavy": false
+    },
+    "140259392794614": {
+      "name": "Judo Rework 3rd M1",
+      "delay": 0.4,
+      "heavy": false
+    },
+    "rbxassetid://140259392794614": {
+      "name": "Judo Rework 3rd M1",
+      "delay": 0.4,
+      "heavy": false
+    },
+    "79217985977704": {
+      "name": "Judo Rework 4th M1",
+      "delay": 0.367,
+      "heavy": false
+    },
+    "rbxassetid://79217985977704": {
+      "name": "Judo Rework 4th M1",
+      "delay": 0.367,
+      "heavy": false
+    },
+    "104832274278349": {
+      "name": "Judo Rework M2",
+      "delay": 0.383,
+      "heavy": true
+    },
+    "rbxassetid://104832274278349": {
+      "name": "Judo Rework M2",
+      "delay": 0.383,
+      "heavy": true
     }
   }
 }

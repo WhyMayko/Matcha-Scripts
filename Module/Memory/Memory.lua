@@ -376,8 +376,9 @@ function mem.lookat(part, target_pos, deadzone_angle)
 end
 
 function mem.animation(animator, whitelist)
-    local head = memory_read("uintptr_t", animator.Address + offs.Animator.ActiveAnimations)
     local res = {}
+    if not animator or not animator.Address or animator.Address == 0 then return res end
+    local head = memory_read("uintptr_t", animator.Address + offs.Animator.ActiveAnimations)
     if not head or head == 0 then return res end
 
     local cur = memory_read("uintptr_t", head)
@@ -404,7 +405,8 @@ function mem.animation(animator, whitelist)
         end
         cur = memory_read("uintptr_t", cur)
     end
-    assert(cur == head, "animation list traversal did not reach its sentinel within 64 entries!")
+    -- Concurrent C++ list mutation during respawn/rematch can tear a read; drop the frame safely.
+    if cur ~= head then return {} end
     return res
 end
 

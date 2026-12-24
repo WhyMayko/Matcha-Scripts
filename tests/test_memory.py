@@ -133,8 +133,7 @@ assert(#memory.animation(animator) == 1)
 cells[5216], cells[6108] = 6100, 0
 assert(#memory.animation(animator) == 1)
 cells[6108], cells[5200] = 7200, 5200
-local ok, message = pcall(memory.animation, animator)
-assert(not ok and message:find("sentinel", 1, true), "cyclic list was not rejected")
+assert(#memory.animation(animator) == 0, "cyclic or torn list must return empty safely")
 cells[4016] = 0
 assert(#memory.animation(animator) == 0)
 cells[4016], cells[5000] = 5000, 5000
