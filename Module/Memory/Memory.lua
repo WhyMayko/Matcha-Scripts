@@ -8,31 +8,103 @@ local function fetch_json(url)
     return data
 end
 
+local function resolve_anim_offsets(offs)
+    local spd_off = offs.AnimationTrack and offs.AnimationTrack.Speed
+    local tp_off = offs.AnimationTrack and offs.AnimationTrack.TimePosition
+    if not (spd_off and tp_off) then return end
+    local lp = game:GetService("Players").LocalPlayer
+    local char = lp and lp.Character
+    local hum = char and char:FindFirstChildWhichIsA("Humanoid")
+    local anim = hum and hum:FindFirstChildWhichIsA("Animator")
+    if not (anim and anim.Address and anim.Address ~= 0) then return end
+    local a = anim.Address
+    for off = 0x100, 0x1000, 8 do
+        local head = memory_read("uintptr_t", a + off)
+        if head and head > 0x10000000000 and head < 0x7FFFFFFFFFFF then
+            local first = memory_read("uintptr_t", head)
+            if first and first > 0x10000000000 and first < 0x7FFFFFFFFFFF and first ~= head then
+                local second = memory_read("uintptr_t", first)
+                if second and second > 0x10000000000 and second < 0x7FFFFFFFFFFF and second ~= first then
+                    local track = memory_read("uintptr_t", first + 16)
+                    if track and track > 0x10000000000 and track < 0x7FFFFFFFFFFF then
+                        local spd = memory_read("float", track + spd_off)
+                        local tp = memory_read("float", track + tp_off)
+                        if spd and spd > 0.01 and spd < 10 and tp and tp >= 0 and tp < 1000 then
+                            for toff = 0x80, 0x180, 8 do
+                                local p = memory_read("uintptr_t", track + toff)
+                                if p and p > 0x10000000000 and p < 0x7FFFFFFFFFFF then
+                                    for aoff = 0x80, 0x160, 8 do
+                                        local sp = memory_read("uintptr_t", p + aoff)
+                                        if sp and sp > 0x10000000000 and sp < 0x7FFFFFFFFFFF then
+                                            local s = memory_read("string", sp)
+                                            if type(s) == "string" and (s:find("rbxassetid://") or s:find("roblox.com/asset")) then
+                                                offs.Animator.ActiveAnimations = off
+                                                offs.AnimationTrack.Animation = toff
+                                                offs.Misc = offs.Misc or {}
+                                                offs.Misc.AnimationId = aoff
+                                                return
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 local function load_offsets()
     local v = getrbxversion()
-    local root = "https://heliynn.github.io/" .. v .. "/"
-    local data = fetch_json(root .. "offsets.json")
-    local tdata = fetch_json(root .. "Types.json")
-    assert(data and data["Roblox Version"] == v and data.Offsets, "offsets unavailable for current Roblox version!")
-    assert(tdata and tdata["Roblox Version"] == v and tdata.Types, "offset types unavailable for current Roblox version!")
+    local offs, tmap
+
+    -- Primary provider: rbxoffsets.com (verified per-version JSON)
+    local rbx_data = fetch_json("https://www.rbxoffsets.com/api/v1/windows/offsets/" .. v .. "/verified/offsets.json")
+    if rbx_data and rbx_data["Roblox Version"] == v and type(rbx_data.Offsets) == "table" then
+        offs = rbx_data.Offsets
+        tmap = { Instance = { Parent = "unsigned __int64" } }
+        if offs.GuiObject and offs.LayerCollector and offs.LayerCollector.Enabled then
+            offs.GuiObject.ScreenGui_Enabled = offs.LayerCollector.Enabled
+        end
+        if offs.GuiObject and offs.TextLabel and offs.TextLabel.Text then
+            offs.GuiObject.Text = offs.TextLabel.Text
+        end
+        if offs.AnimationTrack and offs.AnimationTrack.Looped and not offs.AnimationTrack.IsPlaying then
+            offs.AnimationTrack.IsPlaying = offs.AnimationTrack.Looped - 1
+        end
+        if offs.Animator and not offs.Animator.ActiveAnimations then
+            resolve_anim_offsets(offs)
+        end
+    else
+        -- Fallback provider: heliynn.github.io
+        local root = "https://heliynn.github.io/" .. v .. "/"
+        local data = fetch_json(root .. "offsets.json")
+        local tdata = fetch_json(root .. "Types.json")
+        assert(data and data["Roblox Version"] == v and data.Offsets, "offsets unavailable for current Roblox version!")
+        assert(tdata and tdata["Roblox Version"] == v and tdata.Types, "offset types unavailable for current Roblox version!")
+        offs, tmap = data.Offsets, tdata.Types
+    end
+
     local required = {
         Instance = { "Parent" },
-        GuiObject = { "Visible", "ScreenGui_Enabled", "Rotation", "Text", "BackgroundColor3" },
-        BasePart = { "Color3", "Transparency", "Primitive" },
+        GuiObject = { "Visible", "ScreenGui_Enabled", "Rotation", "Text" },
+        BasePart = { "Transparency", "Primitive" },
         Primitive = { "Position", "Rotation" },
         Animator = { "ActiveAnimations" },
         AnimationTrack = { "Animation", "TimePosition", "Speed", "IsPlaying" },
         Misc = { "AnimationId" },
     }
     for category, fields in pairs(required) do
-        local values = data.Offsets[category]
+        local values = offs[category]
         assert(type(values) == "table", "required offset category is missing: " .. category .. "!")
         for i = 1, #fields do
             local field = fields[i]
             assert(type(values[field]) == "number" and values[field] >= 0, "required offset is invalid: " .. category .. "." .. field .. "!")
         end
     end
-    return data.Offsets, tdata.Types, v
+    return offs, tmap, v
 end
 
 local offs, types, ver = load_offsets()
