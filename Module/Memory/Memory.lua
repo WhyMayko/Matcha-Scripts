@@ -78,8 +78,8 @@ local function load_offsets()
         if offs.GuiObject and offs.LayerCollector and offs.LayerCollector.Enabled then
             offs.GuiObject.ScreenGui_Enabled = offs.LayerCollector.Enabled
         end
-        if offs.GuiObject and offs.TextLabel and offs.TextLabel.Text then
-            offs.GuiObject.Text = offs.TextLabel.Text
+        if offs.GuiObject and offs.TextLabel and (offs.TextLabel.Text or offs.TextLabel.ContentText) then
+            offs.GuiObject.Text = offs.TextLabel.Text or offs.TextLabel.ContentText
         end
         if offs.AnimationTrack and offs.AnimationTrack.Looped and not offs.AnimationTrack.IsPlaying then
             offs.AnimationTrack.IsPlaying = offs.AnimationTrack.Looped - 1
