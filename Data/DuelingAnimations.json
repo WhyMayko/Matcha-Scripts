@@ -3,1238 +3,1240 @@
     "rbxassetid://74403441228298": {
       "weapon": "Katana",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.25
     },
     "74403441228298": {
       "weapon": "Katana",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.25
     },
     "rbxassetid://93515445716459": {
       "weapon": "Katana",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.25
     },
     "93515445716459": {
       "weapon": "Katana",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.25
     },
     "rbxassetid://119842405213948": {
       "weapon": "Katana",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2333
     },
     "119842405213948": {
       "weapon": "Katana",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2333
     },
     "rbxassetid://97176121424159": {
       "weapon": "Katana",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.3333
     },
     "97176121424159": {
       "weapon": "Katana",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.3333
     },
     "rbxassetid://109321801209648": {
       "weapon": "Katana",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.52
+      "delay": 0.5333
     },
     "109321801209648": {
       "weapon": "Katana",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.52
+      "delay": 0.5333
     },
     "rbxassetid://73439709828142": {
       "weapon": "Katana",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.5
     },
     "73439709828142": {
       "weapon": "Katana",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.5
     },
     "rbxassetid://111284077568141": {
       "weapon": "Katana",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.5667
     },
     "111284077568141": {
       "weapon": "Katana",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.5667
     },
     "rbxassetid://108832195987314": {
       "weapon": "Katana",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.46
+      "delay": 0.5
     },
     "108832195987314": {
       "weapon": "Katana",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.46
+      "delay": 0.5
     },
     "rbxassetid://123369167570700": {
       "weapon": "Katana",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.25
+      "delay": 0.0667
     },
     "123369167570700": {
       "weapon": "Katana",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.25
+      "delay": 0.0667
     },
     "rbxassetid://102122450227302": {
       "weapon": "Katana",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.65
+      "delay": 0.6667
     },
     "102122450227302": {
       "weapon": "Katana",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.65
+      "delay": 0.6667
     },
     "rbxassetid://107963319682279": {
       "weapon": "Daggers",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.2
+      "delay": 0.2167
     },
     "107963319682279": {
       "weapon": "Daggers",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.2
+      "delay": 0.2167
     },
     "rbxassetid://127311786048603": {
       "weapon": "Daggers",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.2
+      "delay": 0.2167
     },
     "127311786048603": {
       "weapon": "Daggers",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.2
+      "delay": 0.2167
     },
     "rbxassetid://89610232249623": {
       "weapon": "Daggers",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.2,
+      "hits": [
+        0.2,
+        0.4333
+      ]
     },
     "89610232249623": {
       "weapon": "Daggers",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.2,
+      "hits": [
+        0.2,
+        0.4333
+      ]
     },
     "rbxassetid://115164081806660": {
       "weapon": "Daggers",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2333
     },
     "115164081806660": {
       "weapon": "Daggers",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2333
     },
     "rbxassetid://96741422271663": {
       "weapon": "Daggers",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.45
+      "delay": 0.4333
     },
     "96741422271663": {
       "weapon": "Daggers",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.45
+      "delay": 0.4333
     },
     "rbxassetid://128316715681692": {
       "weapon": "Daggers",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.42
+      "delay": 0.5,
+      "hits": [
+        0.5,
+        0.7
+      ]
     },
     "128316715681692": {
       "weapon": "Daggers",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.42
+      "delay": 0.5,
+      "hits": [
+        0.5,
+        0.7
+      ]
     },
     "rbxassetid://91124305626795": {
       "weapon": "Daggers",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.4333
     },
     "91124305626795": {
       "weapon": "Daggers",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.4333
     },
     "rbxassetid://73361409255399": {
       "weapon": "Daggers",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.4
+      "delay": 0.4667
     },
     "73361409255399": {
       "weapon": "Daggers",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.4
+      "delay": 0.4667
     },
     "rbxassetid://109133369465429": {
       "weapon": "Daggers",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.0667
     },
     "109133369465429": {
       "weapon": "Daggers",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.0667
     },
     "rbxassetid://94573342662552": {
       "weapon": "Daggers",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.6
+      "delay": 0.6667
     },
     "94573342662552": {
       "weapon": "Daggers",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.6
+      "delay": 0.6667
     },
     "rbxassetid://108222933263469": {
       "weapon": "Naginata",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.3667
     },
     "108222933263469": {
       "weapon": "Naginata",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.3667
     },
     "rbxassetid://98466636899590": {
       "weapon": "Naginata",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.3
+      "delay": 0.3667
     },
     "98466636899590": {
       "weapon": "Naginata",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.3
+      "delay": 0.3667
     },
     "rbxassetid://90003774710548": {
       "weapon": "Naginata",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.3667
     },
     "90003774710548": {
       "weapon": "Naginata",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.3667
     },
     "rbxassetid://99435541516414": {
       "weapon": "Naginata",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.32
+      "delay": 0.4333
     },
     "99435541516414": {
       "weapon": "Naginata",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.32
+      "delay": 0.4333
     },
     "rbxassetid://109655851960189": {
       "weapon": "Naginata",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.6333
     },
     "109655851960189": {
       "weapon": "Naginata",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.6333
     },
     "rbxassetid://102820062437799": {
       "weapon": "Naginata",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.52
+      "delay": 0.6667
     },
     "102820062437799": {
       "weapon": "Naginata",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.52
+      "delay": 0.6667
     },
     "rbxassetid://122451600603497": {
       "weapon": "Naginata",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.58
+      "delay": 0.7
     },
     "122451600603497": {
       "weapon": "Naginata",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.58
+      "delay": 0.7
     },
     "rbxassetid://79096474514305": {
       "weapon": "Naginata",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.6333
     },
     "79096474514305": {
       "weapon": "Naginata",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.6333
     },
     "rbxassetid://99929180188292": {
       "weapon": "Naginata",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.1333
     },
     "99929180188292": {
       "weapon": "Naginata",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.1333
     },
     "rbxassetid://98468931006356": {
       "weapon": "Naginata",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.7
+      "delay": 0.6667
     },
     "98468931006356": {
       "weapon": "Naginata",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.7
+      "delay": 0.6667
     },
     "rbxassetid://85588843063115": {
       "weapon": "Gauntlets",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.2
+      "delay": 0.25
     },
     "85588843063115": {
       "weapon": "Gauntlets",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.2
+      "delay": 0.25
     },
     "rbxassetid://114233490038156": {
       "weapon": "Gauntlets",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.2333
     },
     "114233490038156": {
       "weapon": "Gauntlets",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.2333
     },
     "rbxassetid://70996199874970": {
       "weapon": "Gauntlets",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2667
     },
     "70996199874970": {
       "weapon": "Gauntlets",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2667
     },
     "rbxassetid://107599271422592": {
       "weapon": "Gauntlets",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.3333
     },
     "107599271422592": {
       "weapon": "Gauntlets",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.3333
     },
     "rbxassetid://100517580312019": {
       "weapon": "Gauntlets",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.4333
     },
     "100517580312019": {
       "weapon": "Gauntlets",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.4333
     },
     "rbxassetid://81874649599328": {
       "weapon": "Gauntlets",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.45
+      "delay": 0.4333
     },
     "81874649599328": {
       "weapon": "Gauntlets",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.45
+      "delay": 0.4333
     },
     "rbxassetid://87168733390593": {
       "weapon": "Gauntlets",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.5333
     },
     "87168733390593": {
       "weapon": "Gauntlets",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.5333
     },
     "rbxassetid://91795693448817": {
       "weapon": "Gauntlets",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.44
+      "delay": 0.4333
     },
     "91795693448817": {
       "weapon": "Gauntlets",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.44
+      "delay": 0.4333
     },
     "rbxassetid://133226971151982": {
       "weapon": "Gauntlets",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.0667
     },
     "133226971151982": {
       "weapon": "Gauntlets",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.0667
     },
     "rbxassetid://130587625542750": {
       "weapon": "Gauntlets",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.65
+      "delay": 0.6667
     },
     "130587625542750": {
       "weapon": "Gauntlets",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.65
+      "delay": 0.6667
     },
     "rbxassetid://82777928858190": {
       "weapon": "Kusarigama",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.25
+      "delay": 0.3
     },
     "82777928858190": {
       "weapon": "Kusarigama",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.25
+      "delay": 0.3
     },
     "rbxassetid://108256463633979": {
       "weapon": "Kusarigama",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.32
+      "delay": 0.3
     },
     "108256463633979": {
       "weapon": "Kusarigama",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.32
+      "delay": 0.3
     },
     "rbxassetid://86525874946841": {
       "weapon": "Kusarigama",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
       "delay": 0.3
     },
     "86525874946841": {
       "weapon": "Kusarigama",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
       "delay": 0.3
     },
     "rbxassetid://81790656646212": {
       "weapon": "Kusarigama",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.34
+      "delay": 0.3
     },
     "81790656646212": {
       "weapon": "Kusarigama",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.34
+      "delay": 0.3
     },
     "rbxassetid://107149600191875": {
       "weapon": "Kusarigama",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.5667
     },
     "107149600191875": {
       "weapon": "Kusarigama",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.5667
     },
     "rbxassetid://108646504483237": {
       "weapon": "Kusarigama",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.52
+      "delay": 0.5667
     },
     "108646504483237": {
       "weapon": "Kusarigama",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.52
+      "delay": 0.5667
     },
     "rbxassetid://132379792547914": {
       "weapon": "Kusarigama",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.58
+      "delay": 0.6333
     },
     "132379792547914": {
       "weapon": "Kusarigama",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.58
+      "delay": 0.6333
     },
     "rbxassetid://75706777353316": {
       "weapon": "Kusarigama",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.6
     },
     "75706777353316": {
       "weapon": "Kusarigama",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.6
     },
     "rbxassetid://116165713843036": {
       "weapon": "Kusarigama",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.1
     },
     "116165713843036": {
       "weapon": "Kusarigama",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.1
     },
     "rbxassetid://103177314511400": {
       "weapon": "Kusarigama",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.7
+      "delay": 0.6667
     },
     "103177314511400": {
       "weapon": "Kusarigama",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.7
+      "delay": 0.6667
     },
     "rbxassetid://107246505824576": {
       "weapon": "Warhammer",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.4667
     },
     "107246505824576": {
       "weapon": "Warhammer",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.4667
     },
     "rbxassetid://77454112428544": {
       "weapon": "Warhammer",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.36
+      "delay": 0.4
     },
     "77454112428544": {
       "weapon": "Warhammer",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.36
+      "delay": 0.4
     },
     "rbxassetid://92919401996642": {
       "weapon": "Warhammer",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.34
+      "delay": 0.4
     },
     "92919401996642": {
       "weapon": "Warhammer",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.34
+      "delay": 0.4
     },
     "rbxassetid://107795085520230": {
       "weapon": "Warhammer",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.38
+      "delay": 0.4
     },
     "107795085520230": {
       "weapon": "Warhammer",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.38
+      "delay": 0.4
     },
     "rbxassetid://76098115425645": {
       "weapon": "Warhammer",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.65
+      "delay": 0.6667
     },
     "76098115425645": {
       "weapon": "Warhammer",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.65
+      "delay": 0.6667
     },
     "rbxassetid://140070043917868": {
       "weapon": "Warhammer",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.6
+      "delay": 0.6667
     },
     "140070043917868": {
       "weapon": "Warhammer",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.6
+      "delay": 0.6667
     },
     "rbxassetid://112398041629866": {
       "weapon": "Warhammer",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.68
+      "delay": 0.6667
     },
     "112398041629866": {
       "weapon": "Warhammer",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.68
+      "delay": 0.6667
     },
     "rbxassetid://80242084926159": {
       "weapon": "Warhammer",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.6333
     },
     "80242084926159": {
       "weapon": "Warhammer",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.6333
     },
     "rbxassetid://84071072327159": {
       "weapon": "CurvedBlades",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.2333
     },
     "84071072327159": {
       "weapon": "CurvedBlades",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.22
+      "delay": 0.2333
     },
     "rbxassetid://73527029352799": {
       "weapon": "CurvedBlades",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2333
     },
     "73527029352799": {
       "weapon": "CurvedBlades",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2333
     },
     "rbxassetid://93762398868547": {
       "weapon": "CurvedBlades",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2333,
+      "hits": [
+        0.2333,
+        0.4
+      ]
     },
     "93762398868547": {
       "weapon": "CurvedBlades",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.2333,
+      "hits": [
+        0.2333,
+        0.4
+      ]
     },
     "rbxassetid://95355733564830": {
       "weapon": "CurvedBlades",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.25
     },
     "95355733564830": {
       "weapon": "CurvedBlades",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.25
     },
     "rbxassetid://127180131469622": {
       "weapon": "CurvedBlades",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.4833,
+      "hits": [
+        0.4833,
+        0.6833
+      ]
     },
     "127180131469622": {
       "weapon": "CurvedBlades",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.4833,
+      "hits": [
+        0.4833,
+        0.6833
+      ]
     },
     "rbxassetid://98914778292429": {
       "weapon": "CurvedBlades",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.5
     },
     "98914778292429": {
       "weapon": "CurvedBlades",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.5
     },
     "rbxassetid://130030572213466": {
       "weapon": "CurvedBlades",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.54
+      "delay": 0.5
     },
     "130030572213466": {
       "weapon": "CurvedBlades",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.54
+      "delay": 0.5
     },
     "rbxassetid://71987077183997": {
       "weapon": "CurvedBlades",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.45
+      "delay": 0.5
     },
     "71987077183997": {
       "weapon": "CurvedBlades",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.45
+      "delay": 0.5
     },
     "rbxassetid://84191138620223": {
       "weapon": "CurvedBlades",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.0667
     },
     "84191138620223": {
       "weapon": "CurvedBlades",
       "name": "JumpAttack",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.0667
     },
     "rbxassetid://96626265437694": {
       "weapon": "CurvedBlades",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.65
+      "delay": 0.6667
     },
     "96626265437694": {
       "weapon": "CurvedBlades",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.65
+      "delay": 0.6667
     },
     "rbxassetid://89290545786183": {
       "weapon": "BoStaff",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.3
     },
     "89290545786183": {
       "weapon": "BoStaff",
       "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.24
+      "delay": 0.3
     },
     "rbxassetid://139894343103589": {
       "weapon": "BoStaff",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.2833
     },
     "139894343103589": {
       "weapon": "BoStaff",
       "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.28
+      "delay": 0.2833
     },
     "rbxassetid://73496609261257": {
       "weapon": "BoStaff",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.3333
     },
     "73496609261257": {
       "weapon": "BoStaff",
       "name": "Light02",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.26
+      "delay": 0.3333
     },
     "rbxassetid://112506534899435": {
       "weapon": "BoStaff",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.3
+      "delay": 0.3333
     },
     "112506534899435": {
       "weapon": "BoStaff",
       "name": "Light03",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.3
+      "delay": 0.3333
     },
     "rbxassetid://109634711613700": {
       "weapon": "BoStaff",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.52
+      "delay": 0.5
     },
     "109634711613700": {
       "weapon": "BoStaff",
       "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.52
+      "delay": 0.5
     },
     "rbxassetid://139097549949939": {
       "weapon": "BoStaff",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.5333
     },
     "139097549949939": {
       "weapon": "BoStaff",
       "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.5333
     },
     "rbxassetid://80336054579822": {
       "weapon": "BoStaff",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.5667
     },
     "80336054579822": {
       "weapon": "BoStaff",
       "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.55
+      "delay": 0.5667
     },
     "rbxassetid://131801277819866": {
       "weapon": "BoStaff",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.5
     },
     "131801277819866": {
       "weapon": "BoStaff",
       "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.48
+      "delay": 0.5
     },
     "rbxassetid://123017094262369": {
       "weapon": "BoStaff",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.7
+      "delay": 0.6667
     },
     "123017094262369": {
       "weapon": "BoStaff",
       "name": "Ultimate",
+      "type": "skill",
       "heavy": true,
-      "delay": 0.7
+      "delay": 0.6667
     },
-    "rbxassetid://114813595215444": {
-      "weapon": "Jack",
-      "name": "FirePillar",
-      "heavy": true,
-      "delay": 0.6
-    },
-    "114813595215444": {
-      "weapon": "Jack",
-      "name": "FirePillar",
-      "heavy": true,
-      "delay": 0.6
-    },
-    "rbxassetid://76046020036209": {
-      "weapon": "Nephra",
-      "name": "CastStorm",
-      "heavy": true,
-      "delay": 0.8
-    },
-    "76046020036209": {
-      "weapon": "Nephra",
-      "name": "CastStorm",
-      "heavy": true,
-      "delay": 0.8
-    },
-    "rbxassetid://91267308297458": {
-      "weapon": "Nephra",
-      "name": "CastShield",
+    "rbxassetid://136094887132966": {
+      "weapon": "Scythe",
+      "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.5
+      "delay": 0.3
     },
-    "91267308297458": {
-      "weapon": "Nephra",
-      "name": "CastShield",
+    "136094887132966": {
+      "weapon": "Scythe",
+      "name": "DashLight",
+      "type": "dash",
       "heavy": false,
-      "delay": 0.5
+      "delay": 0.3
     },
-    "rbxassetid://104657092023141": {
-      "weapon": "Benkei",
-      "name": "WeaponSwap",
+    "rbxassetid://119233845807655": {
+      "weapon": "Scythe",
+      "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.4
+      "delay": 0.2667
     },
-    "104657092023141": {
-      "weapon": "Benkei",
-      "name": "WeaponSwap",
+    "119233845807655": {
+      "weapon": "Scythe",
+      "name": "Light01",
+      "type": "melee",
       "heavy": false,
-      "delay": 0.4
+      "delay": 0.2667
     },
-    "rbxassetid://117245992591992": {
-      "weapon": "Tremor",
-      "name": "Clash",
+    "rbxassetid://122367248293341": {
+      "weapon": "Scythe",
+      "name": "Light02",
+      "type": "melee",
+      "heavy": false,
+      "delay": 0.3333
+    },
+    "122367248293341": {
+      "weapon": "Scythe",
+      "name": "Light02",
+      "type": "melee",
+      "heavy": false,
+      "delay": 0.3333
+    },
+    "rbxassetid://99015030444022": {
+      "weapon": "Scythe",
+      "name": "Light02Pull",
+      "type": "melee",
+      "heavy": false,
+      "delay": 0.3333
+    },
+    "99015030444022": {
+      "weapon": "Scythe",
+      "name": "Light02Pull",
+      "type": "melee",
+      "heavy": false,
+      "delay": 0.3333
+    },
+    "rbxassetid://119163844574616": {
+      "weapon": "Scythe",
+      "name": "Light03",
+      "type": "melee",
+      "heavy": false,
+      "delay": 0.2667
+    },
+    "119163844574616": {
+      "weapon": "Scythe",
+      "name": "Light03",
+      "type": "melee",
+      "heavy": false,
+      "delay": 0.2667
+    },
+    "rbxassetid://123658723694128": {
+      "weapon": "Scythe",
+      "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
       "delay": 0.5
     },
-    "117245992591992": {
-      "weapon": "Tremor",
-      "name": "Clash",
+    "123658723694128": {
+      "weapon": "Scythe",
+      "name": "Heavy01",
+      "type": "melee",
       "heavy": true,
       "delay": 0.5
     },
-    "rbxassetid://92495762907665": {
-      "weapon": "Boss",
-      "name": "Ichimonji",
+    "rbxassetid://78971494146752": {
+      "weapon": "Scythe",
+      "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.7
+      "delay": 0.6,
+      "unparryable": true
     },
-    "92495762907665": {
-      "weapon": "Boss",
-      "name": "Ichimonji",
+    "78971494146752": {
+      "weapon": "Scythe",
+      "name": "Heavy02",
+      "type": "melee",
       "heavy": true,
-      "delay": 0.7
+      "delay": 0.6,
+      "unparryable": true
     },
-    "rbxassetid://136075870985960": {
-      "weapon": "Boss",
-      "name": "SheathedTripleCut",
-      "heavy": true,
-      "delay": 1.86
-    },
-    "136075870985960": {
-      "weapon": "Boss",
-      "name": "SheathedTripleCut",
-      "heavy": true,
-      "delay": 1.86
-    },
-    "rbxassetid://105204844534745": {
-      "weapon": "Boss",
-      "name": "Thrust",
-      "heavy": true,
-      "delay": 0.7
-    },
-    "105204844534745": {
-      "weapon": "Boss",
-      "name": "Thrust",
-      "heavy": true,
-      "delay": 0.7
-    },
-    "118208862815838": {
-      "weapon": "Katana",
-      "name": "CriticalStrike",
+    "rbxassetid://106642991122167": {
+      "weapon": "Scythe",
+      "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
       "delay": 0.5
     },
-    "rbxassetid://118208862815838": {
-      "weapon": "Katana",
-      "name": "CriticalStrike",
+    "106642991122167": {
+      "weapon": "Scythe",
+      "name": "Heavy03",
+      "type": "melee",
       "heavy": true,
       "delay": 0.5
     },
-    "91816989522207": {
-      "weapon": "Katana",
-      "name": "CriticalStrikeOld",
+    "rbxassetid://127372493545624": {
+      "weapon": "Scythe",
+      "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.5
+      "delay": 0.5667
     },
-    "rbxassetid://91816989522207": {
-      "weapon": "Katana",
-      "name": "CriticalStrikeOld",
+    "127372493545624": {
+      "weapon": "Scythe",
+      "name": "DashHeavy",
+      "type": "dash",
       "heavy": true,
-      "delay": 0.5
-    },
-    "99859676410156": {
-      "weapon": "Daggers",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://99859676410156": {
-      "weapon": "Daggers",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "123149832686507": {
-      "weapon": "Naginata",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://123149832686507": {
-      "weapon": "Naginata",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "127868602661551": {
-      "weapon": "Gauntlets",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://127868602661551": {
-      "weapon": "Gauntlets",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "121541273698348": {
-      "weapon": "Kusarigama",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://121541273698348": {
-      "weapon": "Kusarigama",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "135973827489295": {
-      "weapon": "Warhammer",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://135973827489295": {
-      "weapon": "Warhammer",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "110499295975638": {
-      "weapon": "CurvedBlades",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://110499295975638": {
-      "weapon": "CurvedBlades",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "94458519972908": {
-      "weapon": "BoStaff",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://94458519972908": {
-      "weapon": "BoStaff",
-      "name": "CriticalStrike",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "137721925992166": {
-      "weapon": "Katana",
-      "name": "AirborneSlashes",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://137721925992166": {
-      "weapon": "Katana",
-      "name": "AirborneSlashes",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "78204010052638": {
-      "weapon": "Katana",
-      "name": "AirborneSlashesOld",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://78204010052638": {
-      "weapon": "Katana",
-      "name": "AirborneSlashesOld",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "112831353714985": {
-      "weapon": "Daggers",
-      "name": "RapidCuts",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://112831353714985": {
-      "weapon": "Daggers",
-      "name": "RapidCuts",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "115119869384608": {
-      "weapon": "Naginata",
-      "name": "ImpaleAndThrow",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://115119869384608": {
-      "weapon": "Naginata",
-      "name": "ImpaleAndThrow",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "83085323083915": {
-      "weapon": "Gauntlets",
-      "name": "DragCombo",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://83085323083915": {
-      "weapon": "Gauntlets",
-      "name": "DragCombo",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "119531169187861": {
-      "weapon": "Kusarigama",
-      "name": "AirborneSlashes",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://119531169187861": {
-      "weapon": "Kusarigama",
-      "name": "AirborneSlashes",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "118748425657893": {
-      "weapon": "Warhammer",
-      "name": "ImpaleAndThrow",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://118748425657893": {
-      "weapon": "Warhammer",
-      "name": "ImpaleAndThrow",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "79798629757162": {
-      "weapon": "CurvedBlades",
-      "name": "RapidCuts",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://79798629757162": {
-      "weapon": "CurvedBlades",
-      "name": "RapidCuts",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "139049315066822": {
-      "weapon": "BoStaff",
-      "name": "PoleSwingBeatdown",
-      "heavy": true,
-      "delay": 0.5
-    },
-    "rbxassetid://139049315066822": {
-      "weapon": "BoStaff",
-      "name": "PoleSwingBeatdown",
-      "heavy": true,
-      "delay": 0.5
+      "delay": 0.5667
     }
   }
 }

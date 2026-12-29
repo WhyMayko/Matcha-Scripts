@@ -8,15 +8,8 @@ local function fetch_json(url)
     return data
 end
 
-local function resolve_anim_offsets(offs)
-    local spd_off = offs.AnimationTrack and offs.AnimationTrack.Speed
-    local tp_off = offs.AnimationTrack and offs.AnimationTrack.TimePosition
-    if not (spd_off and tp_off) then return end
-    local lp = game:GetService("Players").LocalPlayer
-    local char = lp and lp.Character
-    local hum = char and char:FindFirstChildWhichIsA("Humanoid")
-    local anim = hum and hum:FindFirstChildWhichIsA("Animator")
-    if not (anim and anim.Address and anim.Address ~= 0) then return end
+local function try_animator(anim, offs, spd_off, tp_off)
+    if not (anim and anim.Address and anim.Address ~= 0) then return false end
     local a = anim.Address
     for off = 0x100, 0x1000, 8 do
         local head = memory_read("uintptr_t", a + off)
@@ -24,7 +17,7 @@ local function resolve_anim_offsets(offs)
             local first = memory_read("uintptr_t", head)
             if first and first > 0x10000000000 and first < 0x7FFFFFFFFFFF and first ~= head then
                 local second = memory_read("uintptr_t", first)
-                if second and second > 0x10000000000 and second < 0x7FFFFFFFFFFF and second ~= first then
+                if second and second > 0x10000000000 and second < 0x7FFFFFFFFFFF then
                     local track = memory_read("uintptr_t", first + 16)
                     if track and track > 0x10000000000 and track < 0x7FFFFFFFFFFF then
                         local spd = memory_read("float", track + spd_off)
@@ -42,7 +35,7 @@ local function resolve_anim_offsets(offs)
                                                 offs.AnimationTrack.Animation = toff
                                                 offs.Misc = offs.Misc or {}
                                                 offs.Misc.AnimationId = aoff
-                                                return
+                                                return true
                                             end
                                         end
                                     end
@@ -52,6 +45,23 @@ local function resolve_anim_offsets(offs)
                     end
                 end
             end
+        end
+    end
+    return false
+end
+
+local function resolve_anim_offsets(offs)
+    local spd_off = offs.AnimationTrack and offs.AnimationTrack.Speed
+    local tp_off = offs.AnimationTrack and offs.AnimationTrack.TimePosition
+    if not (spd_off and tp_off) then return end
+    local lp = game:GetService("Players").LocalPlayer
+    local char = lp and lp.Character
+    local hum = char and char:FindFirstChildWhichIsA("Humanoid")
+    local anim = hum and hum:FindFirstChildWhichIsA("Animator")
+    if try_animator(anim, offs, spd_off, tp_off) then return end
+    for _, inst in ipairs(workspace:GetDescendants()) do
+        if inst.ClassName == "Animator" and try_animator(inst, offs, spd_off, tp_off) then
+            return
         end
     end
 end
