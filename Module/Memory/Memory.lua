@@ -500,5 +500,34 @@ function mem.animations(animator, whitelist)
     return res
 end
 
+local luau = {
+    table_tag = 6,
+    table_lsizenode = 4,
+    table_node = 0x20,
+    node_stride = 32,
+    node_val_tag = 12,
+    node_key = 16,
+    node_key_tag = 28,
+    string_data = 0x18,
+}
+
+local function valid_ptr(p)
+    return p and p > 0x10000000000 and p < 0x7fffffffffff and p % 8 == 0
+end
+
+function mem.valid_ptr(p) return valid_ptr(p) end
+function mem.luau_str(p) return valid_ptr(p) and memory_read("string", p + luau.string_data) end
+function mem.luau_nodes(t) return valid_ptr(t) and memory_read("uintptr_t", t + luau.table_node) end
+function mem.each_node(t, fn)
+    if not valid_ptr(t) or memory_read("byte", t) ~= luau.table_tag then return end
+    local size, nodes = memory_read("byte", t + luau.table_lsizenode), memory_read("uintptr_t", t + luau.table_node)
+    if size > 8 or not valid_ptr(nodes) then return end
+    for a = nodes, nodes + (2 ^ size - 1) * luau.node_stride, luau.node_stride do
+        if memory_read("int", a + luau.node_val_tag) % 16 ~= 0 and fn(a, memory_read("int", a + luau.node_key_tag) % 16) then
+            return a
+        end
+    end
+end
+
 _G.Memory = mem
 return mem
