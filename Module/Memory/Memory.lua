@@ -102,9 +102,6 @@ local function load_offsets()
         GuiObject = { "Visible", "ScreenGui_Enabled", "Rotation", "Text" },
         BasePart = { "Transparency", "Primitive" },
         Primitive = { "Position", "Rotation" },
-        Animator = { "ActiveAnimations" },
-        AnimationTrack = { "Animation", "TimePosition", "Speed", "IsPlaying" },
-        Misc = { "AnimationId" },
     }
     for category, fields in pairs(required) do
         local values = offs[category]
@@ -458,6 +455,10 @@ function mem.lookat(part, target_pos, deadzone_angle)
 end
 
 function mem.animation(animator, whitelist)
+    assert(offs.Animator and type(offs.Animator.ActiveAnimations) == "number", "required offset is invalid: Animator.ActiveAnimations!")
+    assert(offs.AnimationTrack and type(offs.AnimationTrack.Animation) == "number", "required offset is invalid: AnimationTrack.Animation!")
+    assert(offs.AnimationTrack.TimePosition and offs.AnimationTrack.Speed and offs.AnimationTrack.IsPlaying, "required offset is invalid: AnimationTrack fields!")
+    assert(offs.Misc and type(offs.Misc.AnimationId) == "number", "required offset is invalid: Misc.AnimationId!")
     local res = {}
     if not animator or not animator.Address or animator.Address == 0 then return res end
     local head = memory_read("uintptr_t", animator.Address + offs.Animator.ActiveAnimations)
