@@ -1262,9 +1262,14 @@ function vis.group(opts)
             bot = vis.make_badge(size, use_dist_ic),
         }
     end
+    local layout = opts.layout or "horizontal"
+    local gap = opts.gap or 4
+    assert(layout == "horizontal" or layout == "vertical", "visual group layout must be horizontal or vertical!")
     local g = {
         cap = cap,
         size = size,
+        layout = layout,
+        gap = gap,
         pool = pool,
         used = 0,
         dirty = false,
@@ -1513,23 +1518,11 @@ function vis.render(cam_pos)
                             idx = idx + 1
                             local s = pool[idx]
                             local tt = g.top_text[i]
-                            local cur_y = sc.Y - 24
-                            if tt then
-                                local tw, th = vis.measure_badge(tt, g.size, false)
-                                vis.draw_badge(s.top, sc.X - tw * 0.5, cur_y, tt, g.top_col[i], g.size)
-                                cur_y = cur_y + th + 4
-                            else
-                                vis.hide_badge(s.top)
-                            end
                             local hum = g.hums and g.hums[i]
+                            local hp_txt, hp_col
                             if s.mid and hum and hum.Parent and hum.Health > 0 and hum.MaxHealth > 0 and g.show_health and g.show_health() then
                                 local pct = math.clamp(hum.Health / hum.MaxHealth, 0, 1)
-                                local hp_txt = math.floor(pct * 100) .. "%"
-                                local hw, hh = vis.measure_badge(hp_txt, g.size, g.hp_ic ~= nil)
-                                vis.draw_badge(s.mid, sc.X - hw * 0.5, cur_y, hp_txt, vis.pct_color(pct), g.size, g.hp_ic)
-                                cur_y = cur_y + hh + 4
-                            elseif s.mid then
-                                vis.hide_badge(s.mid)
+                                hp_txt, hp_col = math.floor(pct * 100) .. "%", vis.pct_color(pct)
                             end
                             local bt = g.bot_text[i]
                             local is_dist = false
@@ -1537,12 +1530,66 @@ function vis.render(cam_pos)
                                 bt = format_distance(dist)
                                 is_dist = true
                             end
-                            if bt then
-                                local ic = is_dist and g.dist_ic or nil
-                                local bw = vis.measure_badge(bt, g.size, ic ~= nil)
-                                vis.draw_badge(s.bot, sc.X - bw * 0.5, cur_y, bt, g.bot_col[i] or col_text, g.size, ic)
+                            local ic = is_dist and g.dist_ic or nil
+                            if g.layout == "horizontal" then
+                                local tw, th, hw, hh, bw, bh = 0, 0, 0, 0, 0, 0
+                                local total_w, total_h, n_on = 0, 0, 0
+                                if tt then
+                                    tw, th = vis.measure_badge(tt, g.size, false)
+                                    total_w, total_h, n_on = tw, th, 1
+                                end
+                                if hp_txt then
+                                    hw, hh = vis.measure_badge(hp_txt, g.size, g.hp_ic ~= nil)
+                                    total_w = total_w + hw + (n_on > 0 and g.gap or 0)
+                                    if hh > total_h then total_h = hh end
+                                    n_on = n_on + 1
+                                end
+                                if bt then
+                                    bw, bh = vis.measure_badge(bt, g.size, ic ~= nil)
+                                    total_w = total_w + bw + (n_on > 0 and g.gap or 0)
+                                    if bh > total_h then total_h = bh end
+                                end
+                                local cur_x = sc.X - total_w * 0.5
+                                local row_y = sc.Y - total_h - 4
+                                if tt then
+                                    vis.draw_badge(s.top, cur_x, row_y + (total_h - th) * 0.5, tt, g.top_col[i], g.size)
+                                    cur_x = cur_x + tw + g.gap
+                                else
+                                    vis.hide_badge(s.top)
+                                end
+                                if hp_txt then
+                                    vis.draw_badge(s.mid, cur_x, row_y + (total_h - hh) * 0.5, hp_txt, hp_col, g.size, g.hp_ic)
+                                    cur_x = cur_x + hw + g.gap
+                                elseif s.mid then
+                                    vis.hide_badge(s.mid)
+                                end
+                                if bt then
+                                    vis.draw_badge(s.bot, cur_x, row_y + (total_h - bh) * 0.5, bt, g.bot_col[i] or col_text, g.size, ic)
+                                else
+                                    vis.hide_badge(s.bot)
+                                end
                             else
-                                vis.hide_badge(s.bot)
+                                local cur_y = sc.Y - 24
+                                if tt then
+                                    local tw, th = vis.measure_badge(tt, g.size, false)
+                                    vis.draw_badge(s.top, sc.X - tw * 0.5, cur_y, tt, g.top_col[i], g.size)
+                                    cur_y = cur_y + th + g.gap
+                                else
+                                    vis.hide_badge(s.top)
+                                end
+                                if hp_txt then
+                                    local hw, hh = vis.measure_badge(hp_txt, g.size, g.hp_ic ~= nil)
+                                    vis.draw_badge(s.mid, sc.X - hw * 0.5, cur_y, hp_txt, hp_col, g.size, g.hp_ic)
+                                    cur_y = cur_y + hh + g.gap
+                                elseif s.mid then
+                                    vis.hide_badge(s.mid)
+                                end
+                                if bt then
+                                    local bw = vis.measure_badge(bt, g.size, ic ~= nil)
+                                    vis.draw_badge(s.bot, sc.X - bw * 0.5, cur_y, bt, g.bot_col[i] or col_text, g.size, ic)
+                                else
+                                    vis.hide_badge(s.bot)
+                                end
                             end
                         end
                     end
