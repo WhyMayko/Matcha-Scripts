@@ -7,9 +7,9 @@ local tag_defaults = {
     size = 13,
     gap = 4,
     layout = "horizontal",
-    anchor = "bottom",
+    anchor = "top",
     offset_x = 0,
-    offset_y = 24,
+    offset_y = 6,
     max_dist = function() return 500 end,
 }
 local groups = {}
