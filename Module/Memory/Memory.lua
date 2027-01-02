@@ -519,6 +519,14 @@ end
 function mem.valid_ptr(p) return valid_ptr(p) end
 function mem.luau_str(p) return valid_ptr(p) and memory_read("string", p + luau.string_data) end
 function mem.luau_nodes(t) return valid_ptr(t) and memory_read("uintptr_t", t + luau.table_node) end
+function mem.luau_ptr(a) return memory_read("uintptr_t", a) end
+function mem.luau_num(a) return memory_read("double", a) end
+function mem.luau_bool(a) return memory_read("byte", a) == 1 end
+function mem.luau_tag(a) return memory_read("int", a + luau.node_val_tag) % 16 end
+function mem.luau_inst(a)
+    local u = memory_read("uintptr_t", a)
+    return valid_ptr(u) and memory_read("uintptr_t", u + 16) or 0
+end
 function mem.each_node(t, fn)
     if not valid_ptr(t) or memory_read("byte", t) ~= luau.table_tag then return end
     local size, nodes = memory_read("byte", t + luau.table_lsizenode), memory_read("uintptr_t", t + luau.table_node)
