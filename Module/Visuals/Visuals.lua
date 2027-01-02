@@ -1296,6 +1296,7 @@ function vis.group(opts)
         show_health = opts.show_health,
         hp_ic = hp_ic,
         dist_ic = dist_ic,
+        y_off = opts.y_off or 0,
     }
     groups[#groups + 1] = g
     return g
@@ -1486,6 +1487,7 @@ function vis.render(cam_pos)
                 local part = g.parts[i]
                 if part and part.Parent then
                     local pos = part.Position
+                    if g.y_off ~= 0 then pos = Vector3.new(pos.X, pos.Y + g.y_off, pos.Z) end
                     local dist = (pos - cam_pos).Magnitude
                     if dist <= max_d then
                         local screen, on = WorldToScreen(pos)
